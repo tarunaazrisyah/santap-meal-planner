@@ -1,6 +1,10 @@
 # Netlify settings for Santap. The site is plain files, so there is no build step.
+# netlify/functions/live.mjs powers the live visitor count (/api/live).
 [build]
   publish = "."
+
+[build.environment]
+  NODE_VERSION = "22"
 
 # 404.html links to /santap-meal-planner/... (its GitHub Pages address).
 # On Netlify the site lives at the root, so map those paths back.

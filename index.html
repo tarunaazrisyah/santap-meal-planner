@@ -67,6 +67,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-top:28px}
 h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margin:0;font-weight:800}
 .sub{color:var(--mute);margin:6px 0 0}
+.live{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;padding:4px 12px 4px 10px;border-radius:999px;background:var(--surf);box-shadow:var(--sh);font-size:13px;font-weight:600;color:var(--ink)}
+.live[hidden]{display:none}
+.live i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.live i:after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:livep 2s ease-out infinite}
+@keyframes livep{from{transform:scale(1);opacity:.6}to{transform:scale(2.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.live i:after{animation:none}}
 .wk{display:flex;align-items:center;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--sh)}
 .wk button{min-width:40px;min-height:40px;border:0;background:transparent;border-radius:8px;font-size:18px}
 .wk button:hover{background:var(--surf2)}
@@ -269,7 +275,7 @@ body.selon{padding-bottom:110px}
 </header>
 <main class="wrap" id="planner">
   <div class="hero">
-    <div><h1>Plan your week</h1><p class="sub">Malaysian meals, calories and your senarai barang in one place.</p></div>
+    <div><h1>Plan your week</h1><p class="sub">Malaysian meals, calories and your senarai barang in one place.</p><p class="live" id="live" role="status" hidden><i aria-hidden="true"></i><span id="live-n"></span></p></div>
     <div class="wk"><button id="prev" aria-label="Previous week">‹</button><b id="range">This week</b><button id="next" aria-label="Next week">›</button><button class="tw" id="thisw">This week</button></div>
   </div>
   <section class="kpis" aria-label="Week summary">
@@ -326,6 +332,7 @@ body.selon{padding-bottom:110px}
       <div>
         <h4>Your privacy</h4>
         <p>Your plan is saved only in this browser, on this device, and is never sent to us. There are no accounts or ads. Clearing your browser data, or using another phone or computer, starts a fresh plan.</p>
+        <p>To show how many people are using Santap right now, each open tab sends a random ID to our server about every 30 seconds. It is not linked to you and is deleted within a few minutes.</p>
         <p class="an" id="an-note" hidden>If you allow it, Google Analytics counts visits and which pages are used, so we can improve Santap. It sets cookies and the data goes to Google. It never sees your meal plan. <button type="button" class="lnk" id="an-change">Change analytics choice</button></p>
       </div>
     </div>
@@ -900,6 +907,22 @@ if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{sm=x||
       const d=location.hostname.split('.');for(let i=0;i<d.length-1;i++)document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.'+d.slice(i).join('.');
       document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'});location.reload()}});
   document.getElementById('an-change').addEventListener('click',()=>{bar.hidden=false;document.getElementById(get()==='yes'?'an-no':'an-yes').focus()});
+})();
+</script>
+<script>
+/* Live visitor count: only on Netlify, where /api/live exists. */
+(()=>{
+  if(!/\.netlify\.app$/.test(location.hostname))return;
+  const box=document.getElementById('live'),out=document.getElementById('live-n');
+  let id=sessionStorage.getItem('santap.tab');
+  if(!/^[a-z0-9]{8,32}$/.test(id||'')){id=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');sessionStorage.setItem('santap.tab',id)}
+  let timer=null;
+  const ping=()=>fetch('/api/live',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id})})
+    .then(r=>r.ok?r.json():Promise.reject()).then(({n})=>{n=Math.max(1,n|0);out.textContent=n.toLocaleString('en-MY')+(n===1?' person':' people')+' planning right now';box.hidden=false})
+    .catch(()=>{});
+  const start=()=>{if(!timer){ping();timer=setInterval(ping,30000)}},stop=()=>{clearInterval(timer);timer=null};
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+  if(!document.hidden)start();
 })();
 </script>
 </body>

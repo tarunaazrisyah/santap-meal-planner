@@ -1,0 +1,9 @@
+{
+  "name": "santap-meal-planner",
+  "private": true,
+  "type": "module",
+  "description": "Santap site. The page is plain files; this only lists what the live-visitor Netlify function needs.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
