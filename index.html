@@ -193,6 +193,15 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 @media(max-width:420px){.btn.pri .t{display:none}.kpis{gap:10px}.kpi{padding:14px}}
 @keyframes pop{0%{transform:scale(.94);box-shadow:0 0 0 3px var(--tb)}60%{box-shadow:0 0 0 3px var(--tb)}100%{transform:none}}
 .slot.new{animation:pop .7s ease-out}
+.slot:not(.empty){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.slot.lift{opacity:.35}
+.slot.drop{outline:2px solid var(--pri);outline-offset:2px;background:color-mix(in srgb,var(--pri) 8%,var(--surf))}
+.slot.press{transform:scale(.97);box-shadow:var(--sh2)}
+.dragimg{position:fixed;z-index:60;pointer-events:none;margin:0;transform:rotate(-2deg) scale(1.03);box-shadow:0 14px 34px rgba(0,0,0,.22);opacity:.95;cursor:grabbing}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.dhint{font-size:13px;color:var(--mute);margin:-4px 0 12px}
+.dhint .tch{display:none}
+@media (hover:none),(pointer:coarse){.dhint .ms{display:none}.dhint .tch{display:inline}}
 @media(prefers-reduced-motion:reduce){.slot{transition:none}.slot:hover{transform:none}.slot.new{animation:none}}
 </style>
 </head>
@@ -232,6 +241,7 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
   <p class="note" id="sample" hidden>This is a sample Malaysian week to show how it works. Edit any meal, or press Clear week and then Suggest meals to start your own.</p>
   <p class="note sg" id="sug-note" hidden>Dashed yellow cards are suggestions, picked to land near your daily target. New suggestions swaps all of them for a different week; to keep one, open it and press Save meal.</p>
   <div class="legend" id="legend" hidden><span><b>Day totals vs your daily target</b></span><span><i class="sw" aria-hidden="true"></i>Green: at or under target (kcal left)</span><span><i class="sw hi" aria-hidden="true"></i>Red: over target (kcal over)</span><span id="lg-t"></span></div>
+  <p class="dhint"><span class="ms">Tip: drag a meal to another day or time to move it. Drop it on another meal to swap them.</span><span class="tch">Tip: press and hold a meal, then drag it to another day or time. Drop it on another meal to swap them.</span></p>
   <div class="layout">
     <section class="card board" aria-label="Meals for the week"><div class="grid" id="week"></div></section>
     <aside class="side">
@@ -525,7 +535,57 @@ function open(d,t){
 }
 function close(){$('#ov').hidden=true;const e=editing;editing=null;if(e){const b=document.querySelector(`.slot[data-d="${e.d}"][data-t="${e.t}"]`);b&&b.focus()}}
 
-$('#week').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b)open(+b.dataset.d,b.dataset.t)});
+let dragDone=0;
+$('#week').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;if(Date.now()-dragDone<400){e.preventDefault();return}open(+b.dataset.d,b.dataset.t)});
+/* Drag a meal to another day/time. Mouse: drag straight away. Touch: press and hold, then drag (so normal scrolling still works). */
+(()=>{
+  let src=null,ghost=null,over=null,timer=null,sx=0,sy=0,ox=0,oy=0,pid=null,live=false,touch=false,lastY=0,raf=0;
+  const reset=()=>{clearTimeout(timer);cancelAnimationFrame(raf);if(ghost)ghost.remove();if(src)src.classList.remove('lift','press');if(over)over.classList.remove('drop');document.body.classList.remove('dragging');src=ghost=over=null;live=false;pid=null};
+  const start=()=>{
+    live=true;src.classList.remove('press');const r=src.getBoundingClientRect();
+    ghost=src.cloneNode(true);ghost.classList.add('dragimg');ghost.classList.remove('new','press');ghost.removeAttribute('data-d');
+    Object.assign(ghost.style,{width:r.width+'px',height:r.height+'px',left:r.left+'px',top:r.top+'px'});ox=sx-r.left;oy=sy-r.top;
+    document.body.appendChild(ghost);src.classList.add('lift');document.body.classList.add('dragging');
+    if(touch&&navigator.vibrate)navigator.vibrate(15);
+  };
+  const scroll=()=>{const h=innerHeight,e=70;let v=0;if(lastY<e)v=-(e-lastY)/4;else if(lastY>h-e)v=(lastY-(h-e))/4;if(v)scrollBy(0,v);raf=requestAnimationFrame(scroll)};
+  const move=(x,y)=>{
+    ghost.style.left=x-ox+'px';ghost.style.top=y-oy+'px';lastY=y;
+    const t=document.elementFromPoint(x,y),s=t&&t.closest('#week .slot');const n=s&&s!==src?s:null;
+    if(n!==over){if(over)over.classList.remove('drop');over=n;if(over)over.classList.add('drop')}
+  };
+  const week=$('#week');
+  week.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.slot');if(!b||b.classList.contains('empty')||e.button>0||src)return;
+    src=b;pid=e.pointerId;sx=e.clientX;sy=e.clientY;touch=e.pointerType!=='mouse';
+    if(touch){b.classList.add('press');timer=setTimeout(()=>{if(src){start();raf=requestAnimationFrame(scroll)}},320)}
+  });
+  addEventListener('pointermove',e=>{
+    if(!src||e.pointerId!==pid)return;
+    if(!live){
+      const far=Math.hypot(e.clientX-sx,e.clientY-sy)>8;
+      if(touch){if(far)reset();return}         // moved before the hold finished: it's a scroll
+      if(!far)return;start();raf=requestAnimationFrame(scroll);
+    }
+    move(e.clientX,e.clientY);
+  });
+  const end=e=>{
+    if(!src||e.pointerId!==pid)return;
+    if(!live){reset();return}
+    const a=src.dataset.d+'-'+src.dataset.t,b=over&&(over.dataset.d+'-'+over.dataset.t),cancelled=e.type==='pointercancel';
+    reset();dragDone=Date.now();
+    if(!b||cancelled)return;
+    commit(()=>{const w=S.weeks[cur]=S.weeks[cur]||{},m=w[a],o=w[b];w[b]=m;if(o)w[a]=o;else delete w[a];flashK=new Set(o?[a,b]:[b])});
+    flashK=new Set();
+    const [d1,t1]=b.split('-');setSave((w=>w[a]?'Meals swapped · saving…':'Meal moved to '+DEN[d1]+' '+TYPES.find(x=>x[0]===t1)[2].toLowerCase()+' · saving…')(week_()));
+  };
+  const week_=()=>S.weeks[cur]||{};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  // stop the page scrolling while a meal is being dragged by touch
+  week.addEventListener('touchmove',e=>{if(live)e.preventDefault()},{passive:false});
+  week.addEventListener('contextmenu',e=>{if(src)e.preventDefault()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&live){reset();dragDone=Date.now()}});
+})();
 $('#pan').addEventListener('submit',e=>{
   e.preventDefault();
   const n=$('#m-name').value.trim(), i=splitIng($('#m-ing').value), {d,t}=editing, k={}, tv=$('#m-total').value;
