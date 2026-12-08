@@ -352,7 +352,7 @@ body.selon{padding-bottom:110px}
     <input type="text" id="m-name" autocomplete="off" placeholder="e.g. Ayam masak merah">
     <label class="ck" for="m-out"><input type="checkbox" id="m-out"> Bought or eating out (mamak, kedai, gerai)</label>
     <div class="ingh"><label class="f" for="m-ing" id="ing-l">Ingredients</label><div class="lst" role="group" aria-label="List style"><button type="button" class="lb" id="ls-b" aria-pressed="false" title="Bullet points"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="2.5" cy="4" r="1.3" fill="currentColor"/><circle cx="2.5" cy="8" r="1.3" fill="currentColor"/><circle cx="2.5" cy="12" r="1.3" fill="currentColor"/><path d="M6 4h8M6 8h8M6 12h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bullets</button><button type="button" class="lb" id="ls-n" aria-pressed="false" title="Numbered list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 2.6l1.1-.6v4M1.5 6h2.4M1.5 9.3c.3-.6 1.8-.8 2 .1.2.9-2 1.6-2 2.6h2.2M6.5 4h7.5M6.5 11h7.5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Numbers</button></div></div>
-    <textarea id="m-ing" placeholder="One per line, or separated by commas"></textarea>
+    <textarea id="m-ing" autocapitalize="sentences" placeholder="One per line, or separated by commas"></textarea>
     <p class="hint" id="ing-h">Ingredients go straight onto the shopping list. Add amounts if you like: 200g ayam, 2 biji telur, ½ cawan nasi.</p>
     <div id="kc-w"><label class="f">Calories per serving</label><div class="kc" id="kc"></div>
       <div class="ktot"><span id="k-sum">Meal total: 0 kcal</span><button type="button" class="btn" id="k-est" hidden>Estimate missing with Claude</button></div><p class="kgn" id="k-g" hidden></p>
@@ -389,7 +389,10 @@ const fmt=d=>d.getDate()+' '+MON[d.getMonth()];
 const MK=/^\s*(?:[•●◦▪*–-]\s*|\d{1,2}[.)]\s+)/;
 const splitIng=s=>s.split(/[\n,]+/).map(x=>x.replace(MK,'').trim()).filter(Boolean);
 let lsty='';
-const fmtIng=(a,st)=>a.map((x,i)=>st==='b'?'• '+x:st==='n'?(i+1)+'. '+x:x).join('\n');
+/* capital first letter for each ingredient line, after any bullet or number */
+const capLine=l=>l.replace(/^(\s*(?:[•●◦▪*–-]\s*|\d{1,2}[.)]\s+)?)(\p{Ll})/u,(m,a,c)=>a+c.toLocaleUpperCase('ms'));
+const cap1=x=>capLine(String(x));
+const fmtIng=(a,st)=>a.map((x,i)=>(st==='b'?'• ':st==='n'?(i+1)+'. ':'')+cap1(x)).join('\n');
 const fk=n=>Math.round(n).toLocaleString('en');
 
 const STOP=new Set(['fresh','chopped','sliced','diced','minced','large','small','medium','ripe','frozen','organic','of','some','a','cooked','raw','boneless','skinless','grated','shredded','plain','low','fat','full','whole-grain','wholemeal','free','range','lean','dried','ground','leftover','leftovers','with','and','bungkus','sisa','lebihan']);
@@ -639,7 +642,7 @@ function render(){
   fl.className='s'+(fed.length&&T?(over?' hi':' ok'):'');
   if(document.activeElement!==$('#tgt'))$('#tgt').value=T==null?'':T;
   $('#shop-s').textContent=items.length?left+' of '+items.length+' left':'';
-  $('#list').innerHTML=items.length?items.map(([k,e],ix)=>`<li><label class="${ck[k]?'done':''}"><input type="checkbox" id="it-${ix}" data-k="${esc(k)}"${ck[k]?' checked':''}><span>${esc(e.name)}</span>${e.n>1?`<span class="x">×${e.n}</span>`:''}<span class="d">${[...e.days].map(d=>DEN[d]).join(', ')}</span></label></li>`).join(''):'<li class="empty-l" style="border:0">No ingredients yet. Home-cooked meals add their ingredients here.</li>';
+  $('#list').innerHTML=items.length?items.map(([k,e],ix)=>`<li><label class="${ck[k]?'done':''}"><input type="checkbox" id="it-${ix}" data-k="${esc(k)}"${ck[k]?' checked':''}><span>${esc(cap1(e.name))}</span>${e.n>1?`<span class="x">×${e.n}</span>`:''}<span class="d">${[...e.days].map(d=>DEN[d]).join(', ')}</span></label></li>`).join(''):'<li class="empty-l" style="border:0">No ingredients yet. Home-cooked meals add their ingredients here.</li>';
   $('#sample').hidden=!(sample&&cur===thisWeek);
   $('#undo').disabled=!undo.length;
   selUI();
@@ -833,7 +836,10 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)close()});
 $('#m-name').addEventListener('input',e=>chips(e.target.value));
 let kcT=null;
-$('#m-ing').addEventListener('input',()=>{clearTimeout(kcT);kcT=setTimeout(kcRows,250);lsDetect()});
+$('#m-ing').addEventListener('input',e=>{
+  const ta=e.target;
+  if(!e.isComposing){const v=ta.value,nv=v.split('\n').map(capLine).join('\n');if(nv!==v){const a=ta.selectionStart,b=ta.selectionEnd;ta.value=nv;ta.setSelectionRange(a,b)}}
+  clearTimeout(kcT);kcT=setTimeout(kcRows,250);lsDetect()});
 /* Bullets / Numbers for the ingredients box */
 function lsUI(){$('#ls-b').setAttribute('aria-pressed',lsty==='b');$('#ls-n').setAttribute('aria-pressed',lsty==='n')}
 const NUM=/^\s*\d{1,2}[.)]\s*/;
@@ -879,7 +885,7 @@ $('#list').addEventListener('change',e=>{
 $('#untick').addEventListener('click',()=>{if(S.checked[cur]&&Object.keys(S.checked[cur]).length)commit(()=>{delete S.checked[cur]})});
 $('#copyl').addEventListener('click',async()=>{
   const ck=S.checked[cur]||{}, items=shopping().filter(([k])=>!ck[k]);
-  const txt='Senarai barang (shopping list), minggu '+fmt(parse(cur))+'\n'+items.map(([k,e])=>'- '+e.name+(e.n>1?' ×'+e.n:'')).join('\n');
+  const txt='Senarai barang (shopping list), minggu '+fmt(parse(cur))+'\n'+items.map(([k,e])=>'- '+cap1(e.name)+(e.n>1?' ×'+e.n:'')).join('\n');
   const b=$('#copyl');
   try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}
   setTimeout(()=>{b.textContent='Copy list'},1800);
