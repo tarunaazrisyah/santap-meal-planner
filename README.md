@@ -4,6 +4,8 @@ A weekly meal planner for Malaysian meals. Plan sarapan, tengah hari, minum peta
 
 It is a single `index.html` file with no build step and no server.
 
+Live at **https://santap-meal-planner.netlify.app/** (also mirrored on GitHub Pages at https://tarunaazrisyah.github.io/santap-meal-planner/). Pushing to `main` updates both.
+
 ## Features
 
 - **Week grid**: seven days with four meal slots each. Move between weeks, copy last week, clear a week, undo.
