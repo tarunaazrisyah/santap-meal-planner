@@ -23,9 +23,10 @@
 <meta property="og:image:alt" content="Santap meal planner showing a day of Malaysian meals with calories against a target">
 <meta property="og:locale" content="en_MY">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* VOICE everyday product, confident and clean like a shipped consumer app
    IDEA a Malaysian meal-planning app dashboard: navbar, KPI cards, week planner grid, side panel
    PICTURE the planner grid itself: days as rows, four meal columns of food cards
@@ -153,6 +154,18 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 .mix div{background:var(--surf2);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--mute);border:1px solid var(--line);line-height:1.25}
 .mix b{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
 .fine{font-size:12px;color:var(--mute);margin:14px 0 0}
+.foot{border-top:1px solid var(--line);margin-top:8px;padding:28px 0 36px;color:var(--mute);font-size:13px}
+.foot .fg{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:20px 36px}
+.foot h4{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink)}
+.foot p{margin:0}
+.foot .fb{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;margin-bottom:6px}
+.foot .fb img{width:28px;height:28px}
+.foot .fl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px}
+.foot a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.foot a:hover{color:var(--pri);text-decoration-color:currentColor}
+.foot .cp{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
+@media(max-width:900px){.foot .fg{grid-template-columns:minmax(0,1fr)}}
+body.selon .foot{padding-bottom:110px}
 .list{margin:0;padding:0 18px 4px;list-style:none;max-height:520px;overflow:auto}
 .list li{border-top:1px solid var(--line)}
 .list label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:14px}
@@ -283,6 +296,26 @@ body.selon{padding-bottom:110px}
     </aside>
   </div>
 </main>
+<footer class="foot" aria-label="About Santap">
+  <div class="wrap">
+    <div class="fg">
+      <div>
+        <div class="fb"><img src="icons/favicon.svg" alt="" width="28" height="28">Santap</div>
+        <p>A free weekly meal planner for Malaysian homes: sarapan to makan malam, with calories and a shopping list.</p>
+        <div class="fl"><a href="https://github.com/tarunaazrisyah/santap-meal-planner/issues/new" target="_blank" rel="noopener">Send feedback</a><a href="https://github.com/tarunaazrisyah/santap-meal-planner" target="_blank" rel="noopener">Source code</a></div>
+      </div>
+      <div>
+        <h4>Not medical advice</h4>
+        <p>Santap is a planning tool, not medical or dietary advice. Calorie figures are estimates and real portions vary. If you have a health condition, are pregnant, or want to lose or gain weight, talk to a doctor or dietitian about what is right for you.</p>
+      </div>
+      <div>
+        <h4>Your privacy</h4>
+        <p>Your plan is saved only in this browser, on this device. Nothing is sent to us: there are no accounts, cookies, ads or tracking. Clearing your browser data, or using another phone or computer, starts a fresh plan.</p>
+      </div>
+    </div>
+    <div class="cp"><span>© 2026 Santap. Selamat menjamu selera!</span><span>Font: Plus Jakarta Sans (<a href="fonts/OFL.txt">SIL Open Font License</a>)</span></div>
+  </div>
+</footer>
 <div class="ov" id="ov" hidden>
   <form class="pan" id="pan" role="dialog" aria-modal="true" aria-labelledby="ed-h">
     <h2 id="ed-h">Makan malam (Dinner), Isnin</h2>

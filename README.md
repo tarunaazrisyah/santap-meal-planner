@@ -30,6 +30,7 @@ Plans are saved in your browser's local storage, so they stay on the device and 
 | `site.webmanifest` | App name, colours and icons for "Add to Home Screen" |
 | `og-image.png` | Preview image shown when the link is shared |
 | `sitemap.xml` | Page list you can submit to Google Search Console |
+| `fonts/` | Plus Jakarta Sans, served from this site (licence in `fonts/OFL.txt`) |
 
 ## Notes
 
