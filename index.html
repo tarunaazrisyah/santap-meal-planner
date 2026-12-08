@@ -165,6 +165,16 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 .foot .cp{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
 @media(max-width:900px){.foot .fg{grid-template-columns:minmax(0,1fr)}}
 body.selon .foot{padding-bottom:110px}
+.foot .an{margin-top:8px}
+.foot .an[hidden]{display:none}
+.lnk{background:none;border:0;padding:0;font:inherit;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);cursor:pointer}
+.lnk:hover{color:var(--pri);text-decoration-color:currentColor}
+.consent{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(640px,calc(100% - 24px));z-index:45;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh2);font-size:14px}
+.consent[hidden]{display:none}
+.consent p{margin:0;flex:1 1 260px;color:var(--mute)}
+.consent p b{color:var(--ink)}
+.consent .cb{display:flex;gap:8px;flex:0 0 auto}
+@media(max-width:420px){.consent .cb{flex:1 1 100%}.consent .cb .btn{flex:1;justify-content:center}}
 .list{margin:0;padding:0 18px 4px;list-style:none;max-height:520px;overflow:auto}
 .list li{border-top:1px solid var(--line)}
 .list label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:14px}
@@ -311,7 +321,8 @@ body.selon{padding-bottom:110px}
       </div>
       <div>
         <h4>Your privacy</h4>
-        <p>Your plan is saved only in this browser, on this device. Nothing is sent to us: there are no accounts, cookies, ads or tracking. Clearing your browser data, or using another phone or computer, starts a fresh plan.</p>
+        <p>Your plan is saved only in this browser, on this device, and is never sent to us. There are no accounts or ads. Clearing your browser data, or using another phone or computer, starts a fresh plan.</p>
+        <p class="an" id="an-note" hidden>If you allow it, Google Analytics counts visits and which pages are used, so we can improve Santap. It sets cookies and the data goes to Google. It never sees your meal plan. <button type="button" class="lnk" id="an-change">Change analytics choice</button></p>
       </div>
     </div>
     <div class="cp"><span>© 2026 Santap. Selamat menjamu selera!</span><span>Font: Plus Jakarta Sans (<a href="fonts/OFL.txt">SIL Open Font License</a>)</span></div>
@@ -856,6 +867,35 @@ setSave('');
 if(resume){setSave('Saving…');pubT=setTimeout(publish,600)}
 if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{sm=x||null;smOK=!!sm}).catch(()=>{})}
 }
+</script>
+<div class="consent" id="consent" role="dialog" aria-label="Analytics choice" hidden>
+  <p><b>Help improve Santap?</b> Allow Google Analytics to count visits and which features are used. It uses cookies and never sees your meal plan.</p>
+  <div class="cb"><button type="button" class="btn ghost" id="an-no">No thanks</button><button type="button" class="btn pri" id="an-yes">Allow</button></div>
+</div>
+<script>
+/* Google Analytics, only after the visitor allows it. Set GA_ID to the property's Measurement ID (G-…). */
+(()=>{
+  const GA_ID='G-FG0YXJQSZG';
+  const KEY='santap.analytics',bar=document.getElementById('consent'),note=document.getElementById('an-note');
+  if(!/^G-[A-Z0-9]+$/.test(GA_ID))return;
+  note.hidden=false;
+  let loaded=false;
+  const load=()=>{if(loaded)return;loaded=true;
+    window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+    gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+    const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc)};
+  const get=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
+  const set=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+  const choice=get();
+  if(choice==='yes')load();else if(choice!=='no')bar.hidden=false;
+  document.getElementById('an-yes').addEventListener('click',()=>{set('yes');bar.hidden=true;load()});
+  document.getElementById('an-no').addEventListener('click',()=>{const was=get();set('no');bar.hidden=true;
+    if(was==='yes'||loaded){document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^_ga/.test(n)).forEach(n=>{
+      const d=location.hostname.split('.');for(let i=0;i<d.length-1;i++)document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.'+d.slice(i).join('.');
+      document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'});location.reload()}});
+  document.getElementById('an-change').addEventListener('click',()=>{bar.hidden=false;document.getElementById(get()==='yes'?'an-no':'an-yes').focus()});
+})();
 </script>
 </body>
 </html>

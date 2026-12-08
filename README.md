@@ -37,4 +37,6 @@ Plans are saved in your browser's local storage, so they stay on the device and 
 
 ## Notes
 
+Usage stats: Google Analytics 4 (`G-FG0YXJQSZG`) loads only after a visitor taps **Allow** on the consent bar. Advertising features and Google signals are off. The ID is set near the end of `index.html` (`GA_ID`).
+
 Calorie figures are rough estimates for one serving, based on typical portions (about USDA averages) and commonly quoted Malaysian hawker figures. They are not medical or dietary advice.
