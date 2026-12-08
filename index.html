@@ -456,7 +456,7 @@ function persist(){
 }
 async function publish(){
   if(!art)await artP;
-  if(!art){setSave('Saved in this browser only');return}
+  if(!art){setSave('Saved in this browser only');try{localStorage.removeItem(KEY+'.pending')}catch(e){}return}
   if(editing||pending){pubT=setTimeout(publish,1500);return}
   const data=JSON.stringify(S).replace(/</g,'\\u003c');
   const html=SRC.replace(/(<script type="application\/json" id="state" data-own="?"?>)[\s\S]*?(<\/script>)/,(m,a,b)=>a+data+b);
@@ -585,7 +585,7 @@ $('#copyw').addEventListener('click',()=>{const p=S.weeks[key(addDays(parse(cur)
 
 render();
 setSave('');
-if(resume){setSave('Saving your last change…');pubT=setTimeout(publish,600)}
+if(resume){setSave('Saving…');pubT=setTimeout(publish,600)}
 if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{sm=x||null;smOK=!!sm}).catch(()=>{})}
 }
 </script>
