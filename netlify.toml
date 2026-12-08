@@ -1,0 +1,21 @@
+# Netlify settings for Santap. The site is plain files, so there is no build step.
+[build]
+  publish = "."
+
+# 404.html links to /santap-meal-planner/... (its GitHub Pages address).
+# On Netlify the site lives at the root, so map those paths back.
+[[redirects]]
+  from = "/santap-meal-planner/*"
+  to = "/:splat"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

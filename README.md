@@ -31,6 +31,7 @@ Plans are saved in your browser's local storage, so they stay on the device and 
 | `og-image.png` | Preview image shown when the link is shared |
 | `sitemap.xml` | Page list you can submit to Google Search Console |
 | `fonts/` | Plus Jakarta Sans, served from this site (licence in `fonts/OFL.txt`) |
+| `netlify.toml` | Settings for hosting the same files on Netlify |
 
 ## Notes
 
