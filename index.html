@@ -85,7 +85,7 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 .meter i{display:block;height:100%;background:var(--ok);border-radius:3px}
 .meter i.hi{background:var(--pri)}
 .tgt{display:flex;align-items:center;gap:8px}
-.tgt input{width:100%;max-width:7.5em;font:800 24px/1.1 inherit;font-family:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;letter-spacing:-.02em}
+.tgt input{width:100%;max-width:7.5em;font-weight:800;font-size:24px;line-height:1.1;font-family:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;letter-spacing:-.02em}
 .tgt span{font-weight:600;color:var(--mute)}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 12px}
 .bar2 h2{font-size:19px;margin:0;font-weight:800;letter-spacing:-.01em}
@@ -168,7 +168,7 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 .pan{background:var(--surf);color:var(--ink);border-radius:20px;width:min(560px,100%);max-height:calc(100% - 8px);overflow:auto;padding:22px 24px;box-shadow:var(--sh2)}
 .pan h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.01em}
 .pan label.f{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
-.pan input[type=text],.pan textarea,.pan input[type=number]{width:100%;font:16px/1.4 inherit;font-family:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pan input[type=text],.pan textarea,.pan input[type=number]{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .pan textarea{min-height:120px;resize:vertical}
 .hint{font-size:12px;color:var(--mute);margin:6px 0 0}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;margin-top:6px;cursor:pointer;font-weight:500}
@@ -521,7 +521,7 @@ function open(d,t){
   $('#m-del').hidden=!meal;
   chips('');
   $('#ov').hidden=false;
-  $('#m-name').focus();
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('#m-name').focus();else $('#pan').scrollTop=0;
 }
 function close(){$('#ov').hidden=true;const e=editing;editing=null;if(e){const b=document.querySelector(`.slot[data-d="${e.d}"][data-t="${e.t}"]`);b&&b.focus()}}
 
