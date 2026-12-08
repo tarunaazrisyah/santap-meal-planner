@@ -179,6 +179,7 @@ body.selon .foot{padding-bottom:110px}
 .consent[hidden]{display:none}
 /* Netlify's free plan pins a 64px badge to the bottom corner; keep our bars above it */
 body.nlb .consent,body.nlb .selbar{bottom:calc(80px + env(safe-area-inset-bottom))}
+body.nlb .ov{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 body.nlb .foot{padding-bottom:80px}
 body.nlb.selon .foot{padding-bottom:180px}
 .consent p{margin:0;flex:1 1 260px;color:var(--mute)}
@@ -227,6 +228,16 @@ body.nlb.selon .foot{padding-bottom:180px}
 .chip:hover{border-color:var(--pri);color:var(--pri)}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .pbtns .sp{flex:1}
+#m-del{color:var(--pri)}
+@media(max-width:560px){
+  .pbtns{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"save save" "sug cancel" "del del"}
+  .pbtns .btn{justify-content:center;width:100%}
+  .pbtns [type=submit]{grid-area:save;min-height:48px;font-size:15px}
+  #m-sug{grid-area:sug}
+  #m-cancel{grid-area:cancel}
+  #m-del{grid-area:del;background:transparent;border-color:transparent;box-shadow:none}
+  .pbtns .sp{display:none}
+}
 @media(max-width:1180px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.list{max-height:420px}}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.links{display:none}}
 @media(max-width:760px){.side{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:112px repeat(4,minmax(0,1fr))}.nm{font-size:13px}.dc{padding:10px}.cell{padding:6px;--cp:6px}}
