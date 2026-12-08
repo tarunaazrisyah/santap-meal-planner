@@ -122,7 +122,7 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 .dc .meter{margin-top:2px}
 .tl{font-size:12px;color:var(--ok);font-weight:600}
 .tl.hi{color:var(--pri)}
-.cell{padding:8px;background:var(--surf)}
+.cell{padding:8px;background:var(--surf);position:relative;--cp:8px}
 .row.today .cell{background:color-mix(in srgb,var(--pri-soft) 45%,var(--surf))}
 .slot{width:100%;height:100%;min-height:96px;text-align:left;border-radius:12px;border:1px solid var(--line);background:var(--surf);padding:10px 10px 10px 13px;display:flex;flex-direction:column;gap:3px;position:relative;box-shadow:var(--sh);transition:box-shadow .15s,transform .15s}
 .slot::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
@@ -188,8 +188,8 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 .pbtns .sp{flex:1}
 @media(max-width:1180px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.list{max-height:420px}}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.links{display:none}}
-@media(max-width:760px){.side{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:112px repeat(4,minmax(0,1fr))}.nm{font-size:13px}.dc{padding:10px}.cell{padding:6px}}
-@media(max-width:640px){.gh{display:none}.grid{display:block}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row>*{border-bottom:0}.row .dc{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:0;background:transparent}.row .dc .dk{margin:0 0 0 auto}.row .dc .meter{flex-basis:100%;margin:4px 0 0}.cell{padding:0;background:transparent}.row.today{background:var(--pri-soft)}.row.today .dc,.row.today .cell{background:transparent}.lab{display:block}.kpi .v{font-size:24px}.nav .save{display:none}.bar2{align-items:flex-start;flex-direction:column}.sub{display:none}}
+@media(max-width:760px){.side{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:112px repeat(4,minmax(0,1fr))}.nm{font-size:13px}.dc{padding:10px}.cell{padding:6px;--cp:6px}}
+@media(max-width:640px){.gh{display:none}.grid{display:block}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row>*{border-bottom:0}.row .dc{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:0;background:transparent}.row .dc .dk{margin:0 0 0 auto}.row .dc .meter{flex-basis:100%;margin:4px 0 0}.cell{padding:0;background:transparent;--cp:0px}.row.today{background:var(--pri-soft)}.row.today .dc,.row.today .cell{background:transparent}.lab{display:block}.kpi .v{font-size:24px}.nav .save{display:none}.bar2{align-items:flex-start;flex-direction:column}.sub{display:none}}
 @media(max-width:420px){.btn.pri .t{display:none}.kpis{gap:10px}.kpi{padding:14px}}
 @keyframes pop{0%{transform:scale(.94);box-shadow:0 0 0 3px var(--tb)}60%{box-shadow:0 0 0 3px var(--tb)}100%{transform:none}}
 .slot.new{animation:pop .7s ease-out}
@@ -201,6 +201,26 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 body.dragging,body.dragging *{cursor:grabbing!important}
 .dhint{font-size:13px;color:var(--mute);margin:-4px 0 12px}
 .dhint .tch{display:none}
+.cell.has .slot{padding-right:32px}
+.del{position:absolute;top:calc(var(--cp) + 6px);right:calc(var(--cp) + 6px);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--mute);background:transparent;border:0;z-index:2;opacity:0;transition:opacity .12s,background .12s,color .12s}
+.del svg{width:13px;height:13px}
+.cell:hover .del,.del:focus-visible{opacity:1}
+.del:hover,.del:focus-visible{background:color-mix(in srgb,var(--pri) 12%,transparent);color:var(--pri)}
+@media (hover:none),(pointer:coarse){.del{opacity:1;width:32px;height:32px;top:calc(var(--cp) + 3px);right:calc(var(--cp) + 3px)}.cell.has .slot{padding-right:36px}}
+.selmode .del{display:none}
+.selmode .slot.empty{opacity:.35;pointer-events:none}
+.selmode .slot:not(.empty){cursor:pointer}
+.selmode .slot:not(.empty)::after{content:"";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--surf)}
+.selmode .slot.picked{outline:2px solid var(--pri);outline-offset:1px}
+.selmode .slot.picked::after{border-color:var(--pri);background:var(--pri) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(640px,calc(100% - 24px));z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;padding:10px 12px;border-radius:14px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh2)}
+.selbar[hidden]{display:none}
+body.selon{padding-bottom:110px}
+@media(max-width:420px){.selbar #seln{flex-basis:100%}.selbar .btn{flex:1 1 auto;justify-content:center;padding:0 12px}.selbar .dx{display:none}}
+.selbar #seln{font-weight:700;margin-right:auto}
+.btn.danger{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.danger:hover{background:var(--pri-d)}
+#selb[aria-pressed=true]{background:var(--surf2);border-color:var(--pri);color:var(--pri)}
 @media (hover:none),(pointer:coarse){.dhint .ms{display:none}.dhint .tch{display:inline}}
 @media(prefers-reduced-motion:reduce){.slot{transition:none}.slot:hover{transform:none}.slot.new{animation:none}}
 </style>
@@ -235,6 +255,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
       <button class="btn ghost" id="undo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4L2 7l3 3M2.5 7H10a4 4 0 0 1 0 8H7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button>
       <button class="btn" id="refr"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Refresh suggestions</button>
       <button class="btn" id="copyw">Copy last week</button>
+      <button class="btn ghost" id="selb" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M5.5 8.2l1.8 1.8 3.3-3.6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Select</button>
       <button class="btn ghost" id="clear">Clear week</button>
     </div>
   </div>
@@ -242,6 +263,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   <p class="note sg" id="sug-note" hidden>Dashed yellow cards are suggestions, picked to land near your daily target. New suggestions swaps all of them for a different week; to keep one, open it and press Save meal.</p>
   <div class="legend" id="legend" hidden><span><b>Day totals vs your daily target</b></span><span><i class="sw" aria-hidden="true"></i>Green: at or under target (kcal left)</span><span><i class="sw hi" aria-hidden="true"></i>Red: over target (kcal over)</span><span id="lg-t"></span></div>
   <p class="dhint"><span class="ms">Tip: drag a meal to another day or time to move it. Drop it on another meal to swap them.</span><span class="tch">Tip: press and hold a meal, then drag it to another day or time. Drop it on another meal to swap them.</span></p>
+  <div class="selbar" id="selbar" role="toolbar" aria-label="Selected meals" hidden><span id="seln" aria-live="polite">Tap meals to select them</span><button class="btn ghost" id="selall">Select all</button><button class="btn danger" id="seldel" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Delete<span class="dx"> selected</span></button><button class="btn ghost" id="selx">Done</button></div>
   <div class="layout">
     <section class="card board" aria-label="Meals for the week"><div class="grid" id="week"></div></section>
     <aside class="side">
@@ -425,8 +447,9 @@ function render(){
     for(const [t,lab,en] of TYPES){
       const meal=w[d+'-'+t];
       if(meal){count++;per[t]++;dk+=mealCal(meal).kcal}
-      cells+='<div class="cell">'+(meal
-        ?`<button class="slot t-${t}${meal.sug?' sug':''}${flashK.has(d+'-'+t)?' new':''}" data-d="${d}" data-t="${t}" aria-label="${en}, ${DAYS[d]}: ${esc(meal.n)}${meal.sug?' (suggested)':''}"><span class="lab">${lab} · ${en}</span><span class="nm">${esc(meal.n)}</span><span class="ig">${esc(calText(meal))}</span>${meal.out||meal.sug?`<span class="pills">${meal.out?'<span class="pill bt">Bought</span>':''}${meal.sug?'<span class="pill sg">Suggested</span>':''}</span>`:''}</button>`
+      const pk=d+'-'+t;
+      cells+='<div class="cell'+(meal?' has':'')+'">'+(meal
+        ?`<button class="slot t-${t}${meal.sug?' sug':''}${flashK.has(pk)?' new':''}${selMode&&sel.has(pk)?' picked':''}" data-d="${d}" data-t="${t}"${selMode?` aria-pressed="${sel.has(pk)}"`:''} aria-label="${en}, ${DAYS[d]}: ${esc(meal.n)}${meal.sug?' (suggested)':''}"><span class="lab">${lab} · ${en}</span><span class="nm">${esc(meal.n)}</span><span class="ig">${esc(calText(meal))}</span>${meal.out||meal.sug?`<span class="pills">${meal.out?'<span class="pill bt">Bought</span>':''}${meal.sug?'<span class="pill sg">Suggested</span>':''}</span>`:''}</button><button class="del" data-k="${pk}" aria-label="Remove ${esc(meal.n)} from ${DEN[d]} ${en.toLowerCase()}" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`
         :`<button class="slot empty t-${t}" data-d="${d}" data-t="${t}" aria-label="Add ${en.toLowerCase()} for ${DAYS[d]}"><span class="lab">${lab} · ${en}</span>+ Add meal</button>`)+'</div>';
     }
     dayK.push(dk);
@@ -453,6 +476,7 @@ function render(){
   $('#list').innerHTML=items.length?items.map(([k,e],ix)=>`<li><label class="${ck[k]?'done':''}"><input type="checkbox" id="it-${ix}" data-k="${esc(k)}"${ck[k]?' checked':''}><span>${esc(e.name)}</span>${e.n>1?`<span class="x">×${e.n}</span>`:''}<span class="d">${[...e.days].map(d=>DEN[d]).join(', ')}</span></label></li>`).join(''):'<li class="empty-l" style="border:0">No ingredients yet. Home-cooked meals add their ingredients here.</li>';
   $('#sample').hidden=!(sample&&cur===thisWeek);
   $('#undo').disabled=!undo.length;
+  selUI();
   const prevK=key(addDays(start,-7));
   $('#copyw').hidden=!(count===0&&S.weeks[prevK]&&Object.keys(S.weeks[prevK]).length);
   $('#clear').hidden=count===0;
@@ -536,7 +560,40 @@ function open(d,t){
 function close(){$('#ov').hidden=true;const e=editing;editing=null;if(e){const b=document.querySelector(`.slot[data-d="${e.d}"][data-t="${e.t}"]`);b&&b.focus()}}
 
 let dragDone=0;
-$('#week').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;if(Date.now()-dragDone<400){e.preventDefault();return}open(+b.dataset.d,b.dataset.t)});
+/* Remove one meal (x), or Select mode to remove several at once */
+let selMode=false,sel=new Set(),selWeek=null;
+const mealName=k=>(week()[k]||{}).n||'meal';
+function selUI(){
+  if(selWeek!==cur){sel.clear();selWeek=cur}
+  const w=week();for(const k of sel)if(!w[k])sel.delete(k);
+  const n=sel.size,any=Object.keys(w).length;
+  $('#week').classList.toggle('selmode',selMode);document.body.classList.toggle('selon',selMode);
+  $('#selbar').hidden=!selMode;$('#selb').setAttribute('aria-pressed',selMode);$('#selb').disabled=!any&&!selMode;
+  $('#seln').textContent=n?n+' meal'+(n>1?'s':'')+' selected':'Tap meals to select them';
+  $('#seldel').disabled=!n;
+  const all=n&&n===Object.keys(w).length;$('#selall').textContent=all?'Select none':'Select all';$('#selall').disabled=!any;
+  if(selMode&&!any)setSel(false);
+}
+function setSel(on){selMode=on;sel.clear();render()}
+function removeKeys(keys){
+  if(!keys.length)return;const one=keys.length===1?mealName(keys[0]):'';
+  commit(()=>{const w=S.weeks[cur]||{};keys.forEach(k=>delete w[k])});
+  setSave((one?'Removed '+one:keys.length+' meals removed')+' · Undo brings '+(one?'it':'them')+' back');
+}
+$('#week').addEventListener('click',e=>{
+  const x=e.target.closest('.del');
+  if(x){e.stopPropagation();const k=x.dataset.k;removeKeys([k]);
+    const [d,t]=k.split('-'),b=document.querySelector(`.slot[data-d="${d}"][data-t="${t}"]`);b&&b.focus();return}
+},true);
+$('#selb').addEventListener('click',()=>setSel(!selMode));
+$('#selx').addEventListener('click',()=>setSel(false));
+$('#selall').addEventListener('click',()=>{const ks=Object.keys(week());if(sel.size===ks.length)sel.clear();else ks.forEach(k=>sel.add(k));render()});
+$('#seldel').addEventListener('click',()=>{const ks=[...sel];selMode=false;sel.clear();removeKeys(ks)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&selMode&&$('#ov').hidden)setSel(false)});
+$('#week').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;
+  if(selMode){if(b.classList.contains('empty'))return;const k=b.dataset.d+'-'+b.dataset.t;sel.has(k)?sel.delete(k):sel.add(k);render();
+    document.querySelector(`.slot[data-d="${b.dataset.d}"][data-t="${b.dataset.t}"]`)?.focus();return}
+  if(Date.now()-dragDone<400){e.preventDefault();return}open(+b.dataset.d,b.dataset.t)});
 /* Drag a meal to another day/time. Mouse: drag straight away. Touch: press and hold, then drag (so normal scrolling still works). */
 (()=>{
   let src=null,ghost=null,over=null,timer=null,sx=0,sy=0,ox=0,oy=0,pid=null,live=false,touch=false,lastY=0,raf=0;
@@ -556,7 +613,7 @@ $('#week').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)
   };
   const week=$('#week');
   week.addEventListener('pointerdown',e=>{
-    const b=e.target.closest('.slot');if(!b||b.classList.contains('empty')||e.button>0||src)return;
+    const b=e.target.closest('.slot');if(selMode||!b||b.classList.contains('empty')||e.button>0||src)return;
     src=b;pid=e.pointerId;sx=e.clientX;sy=e.clientY;touch=e.pointerType!=='mouse';
     if(touch){b.classList.add('press');timer=setTimeout(()=>{if(src){start();raf=requestAnimationFrame(scroll)}},320)}
   });
