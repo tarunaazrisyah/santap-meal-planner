@@ -190,6 +190,9 @@ body.selon .foot{padding-bottom:110px}
 .kr .kp{display:block;font-size:12px;color:var(--mute)}
 .pan .kr input{text-align:right;padding:8px 10px}
 .pan .kr input:placeholder-shown{border-color:var(--tb)}
+.kr.gs input{border-color:var(--tb);background:color-mix(in srgb,var(--mus-soft) 60%,var(--surf2))}
+.kgn{font-size:12px;color:var(--mute);margin:6px 0 0}
+.kgn[hidden]{display:none}
 .ktot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700}
 .trow{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;margin-top:14px}
 .trow label{font-weight:600;font-size:13px}
@@ -322,9 +325,9 @@ body.selon{padding-bottom:110px}
     <label class="ck" for="m-out"><input type="checkbox" id="m-out"> Bought or eating out (mamak, kedai, gerai)</label>
     <label class="f" for="m-ing" id="ing-l">Ingredients</label>
     <textarea id="m-ing" placeholder="One per line, or separated by commas"></textarea>
-    <p class="hint" id="ing-h">Ingredients go straight onto the shopping list. Write x2 for more than one.</p>
+    <p class="hint" id="ing-h">Ingredients go straight onto the shopping list. Add amounts if you like: 200g ayam, 2 biji telur, ½ cawan nasi.</p>
     <div id="kc-w"><label class="f">Calories per serving</label><div class="kc" id="kc"></div>
-      <div class="ktot"><span id="k-sum">Meal total: 0 kcal</span><button type="button" class="btn" id="k-est" hidden>Estimate missing with Claude</button></div>
+      <div class="ktot"><span id="k-sum">Meal total: 0 kcal</span><button type="button" class="btn" id="k-est" hidden>Estimate missing with Claude</button></div><p class="kgn" id="k-g" hidden></p>
       <p class="hint" id="k-msg"></p></div>
     <div class="trow"><label for="m-total">Total kcal instead (optional, e.g. for leftovers)</label><input type="number" id="m-total" min="0" inputmode="numeric" placeholder="—"></div>
     <div id="pick-w"><label class="f">Plan again</label><div class="chips" id="chips"></div></div>
@@ -389,10 +392,110 @@ function look(name){
   return null;
 }
 function qty(name){let m=name.match(/^\s*(\d+(?:\.\d+)?)\s*[x×]\s*(.+)$/i);if(m)return {q:+m[1],b:m[2].trim()};m=name.match(/^(.+?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*$/i);if(m)return {q:+m[2],b:m[1].trim()};return {q:1,b:name}}
-function ingCal(meal,name){const lk=name.toLowerCase();if(meal.k&&meal.k[lk]!=null)return meal.k[lk];const r=qty(name),l=look(r.b);return l?l.kcal*r.q:null}
+/* ---- Best-effort estimates for anything typed: amounts (200g, 2 biji, ½ cawan), near spellings, and food-family guesses ---- */
+const FRAC={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
+const WNUM={setengah:.5,separuh:.5,half:.5,suku:.25,quarter:.25,satu:1,one:1,a:1,an:1,dua:2,two:2,tiga:3,three:3,empat:4,four:4,lima:5,five:5,enam:6,six:6};
+const AMT='(\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?(?:\\s*[½¼¾⅓⅔⅛])?|[½¼¾⅓⅔⅛]|setengah|separuh|half|suku|quarter|satu|one|dua|two|tiga|three|empat|four|lima|five|enam|six)';
+function toNum(t){t=t.trim().toLowerCase();if(WNUM[t]!=null)return WNUM[t];if(FRAC[t]!=null)return FRAC[t];
+  let m=t.match(/^(\d+)\s*([½¼¾⅓⅔⅛])$/);if(m)return +m[1]+FRAC[m[2]];m=t.match(/^(\d+)\s*\/\s*(\d+)$/);if(m)return +m[2]?m[1]/m[2]:NaN;return parseFloat(t.replace(',','.'))}
+/* unit → [family, size]. Families: g (mass), ml (volume, ~1 g per ml), n (count) */
+const UNIT={kg:['g',1000],kilo:['g',1000],kilogram:['g',1000],g:['g',1],gm:['g',1],gr:['g',1],gram:['g',1],gramme:['g',1],
+  l:['ml',1000],liter:['ml',1000],litre:['ml',1000],ml:['ml',1],
+  cup:['ml',240],cawan:['ml',240],mug:['ml',300],tbsp:['ml',15],tbs:['ml',15],tablespoon:['ml',15],'sudu besar':['ml',15],sb:['ml',15],
+  tsp:['ml',5],teaspoon:['ml',5],'sudu kecil':['ml',5],sk:['ml',5],sudu:['ml',10],spoon:['ml',10],senduk:['ml',120],ladle:['ml',120],
+  bowl:['ml',300],mangkuk:['ml',300],glass:['ml',250],gelas:['ml',250],handful:['ml',60],genggam:['ml',60],pinch:['ml',.3],secubit:['ml',.3],
+  pc:['n',1],pcs:['n',1],piece:['n',1],biji:['n',1],ketul:['n',1],keping:['n',1],slice:['n',1],ulas:['n',1],clove:['n',1],batang:['n',1],stalk:['n',1],
+  ekor:['n',1],leaf:['n',1],leave:['n',1],helai:['n',1],stick:['n',1],cucuk:['n',1],roll:['n',1],plate:['n',1],pinggan:['n',1],bungkus:['n',1],
+  packet:['n',1],paket:['n',1],serving:['n',1],hidangan:['n',1],can:['n',1],tin:['n',1],tub:['n',1],bar:['n',1],fruit:['n',1],medium:['n',1],large:['n',1],small:['n',1],shallot:['n',1]};
+const unitOf=w=>{w=w.toLowerCase().replace(/\.$/,'');return UNIT[w]||UNIT[w.replace(/s$/,'')]||UNIT[w.replace(/es$/,'')]||null};
+/* split "200g ayam", "ayam 200 g", "2 biji telur", "telur (2 biji)" into amount + what */
+function amount(str){
+  let s=str.trim(),inP=null;const pm=s.match(/\(([^)]*)\)/);if(pm){inP=pm[1];s=(s.slice(0,pm.index)+' '+s.slice(pm.index+pm[0].length)).replace(/\s+/g,' ').trim()}
+  const take=(numTxt,rest,fromEnd)=>{
+    const n=toNum(numTxt);if(!isFinite(n)||n<=0)return null;
+    let w=rest.trim().split(/\s+/),u=null,used=0;
+    if(!fromEnd){if(w.length>1&&unitOf(w[0]+' '+w[1])){u=unitOf(w[0]+' '+w[1]);used=2}else if(w[0]&&unitOf(w[0])){u=unitOf(w[0]);used=1}w=w.slice(used)}
+    else{const L=w.length;if(L>1&&unitOf(w[L-2]+' '+w[L-1])){u=unitOf(w[L-2]+' '+w[L-1]);used=2}else if(L&&unitOf(w[L-1])){u=unitOf(w[L-1]);used=1}}
+    return {n,u,txt:(numTxt+' '+(used?(fromEnd?rest.trim().split(/\s+/).slice(-used):rest.trim().split(/\s+/).slice(0,used)).join(' '):'')).trim(),fromEnd,w};
+  };
+  if(inP){const m=inP.trim().match(new RegExp('^'+AMT+'\\s*(.*)$','i'));if(m){const a=take(m[1],m[2]||'',false);if(a&&(a.u||!a.w.length))return {n:a.n,u:a.u,txt:a.txt,rest:s}}}
+  let m=s.match(new RegExp('^'+AMT+'\\s*(.+)$','i'));
+  if(m){const a=take(m[1],m[2],false);if(a&&a.w.length)return {n:a.n,u:a.u,txt:a.txt,rest:a.w.join(' ')}}
+  m=s.match(new RegExp('^(.+?)\\s+'+AMT+'\\s*([a-z ]*?)\\s*$','i'));
+  if(m){const a=take(m[2],m[3]||'',true);const tail=(m[3]||'').trim();if(a&&(!tail||(a.u&&tail.split(/\s+/).length===(unitOf(tail)?tail.split(/\s+/).length:1))))return {n:a.n,u:a.u,txt:a.txt,rest:m[1].trim()}}
+  return null;
+}
+/* what one listed portion means: "150 g cooked" → 150 g, "½ cup" → 120 ml, "2 slices" → 2 pieces */
+function portionAmt(t){
+  t=(t||'').toLowerCase();const m=t.match(new RegExp('^'+AMT+'[\\s-]*([a-z]+(?: [a-z]+)?)?','i'));
+  if(m){const n=toNum(m[1]);if(!isFinite(n))return {n:1,u:['n',1]};const w=(m[2]||'').split(' ');const u=unitOf(w.join(' '))||unitOf(w[0]||'')||['n',1];return {n,u}}
+  const u=unitOf(t.split(/\s+/)[0]||'');return {n:1,u:u||['n',1]};
+}
+/* food families: kcal per 100 g and a typical serving, for things not in the list */
+const FAM=[
+ ['spices',/\b(rempah\w*|serbuk|powder|herbs?|daun kari|curry lea\w*|ketumbar|coriander|jintan\w*|cumin|kayu manis|cinnamon|bunga lawang|star anise|cengkih|cloves? of|pelaga|cardamom|lada hitam|lada sulah|black pepper|garam|salt|msg|aji|perasa|stock cube|kiub|asam jawa|asam keping|tamarind|kantan|bunga kantan|daun limau|lime lea\w*|daun salam|daun kesum|daun pandan|bay lea\w*|paprika|turmeric|kunyit)\b/,300,2,'a pinch to a teaspoon'],
+ ['oil or fat',/\b(oil|minyak|ghee|minyak sapi|butter|mentega|marjerin|margarine|lard|planta)\b/,850,14,'1 tbsp'],
+ ['sugar or syrup',/\b(sugar|gula|honey|madu|syrup|sirap|jem|jam|kaya|nutella)\b/,330,15,'1 tbsp'],
+ ['flour or starch',/\b(flour|tepung|starch|kanji|cornflour|maizena|breadcrumb\w*|serbuk roti)\b/,360,30,'¼ cup'],
+ ['sauce or condiment',/\b(sos|sauce|kicap|soy|ketchup|cuka|vinegar|dressing|chutney|perencah|pes|paste|kuah|gravy|mayo\w*)\b/,110,20,'1–2 tbsp'],
+ ['nuts or seeds',/\b(nuts?|kacang tanah|kacang gajus|gajus|almonds?|cashews?|walnuts?|pistachios?|kuaci|bijan|sesame|seeds?|chia|flax)\b/,580,30,'a small handful'],
+ ['cheese',/\b(cheese|keju|cheddar|mozzarella)\b/,380,30,'30 g'],
+ ['snack',/\b(chocolate|coklat|chips?|kerepek|keropok|biscuits?|biskut|cookies?|wafer|crackers?|snack|jajan|tidbit)\b/,500,30,'a small pack'],
+ ['kuih or cake',/\b(cakes?|kek|kuih\w*|kueh|donut|doughnut|muffin|tart|pastry|pau|bun|waffle|pancake|lempeng|apam|dodol|wajik|bingka|seri muka|onde)\b/,320,70,'1 piece'],
+ ['coconut',/\b(santan|coconut|kelapa|kerisik)\b/,230,60,'¼ cup'],
+ ['egg',/\b(eggs?|telur)\b/,155,50,'1 egg'],
+ ['tofu or tempeh',/\b(tauhu|tofu|tempe|tempeh|fucuk|fuchuk|foo chuk|beancurd|tau kua|taukua)\b/,150,100,'100 g'],
+ ['seafood',/\b(ikan|fish|udang|prawns?|shrimps?|sotong|squid|ketam|crabs?|kerang|cockles?|clams?|lala|kupang|mussels?|tuna|salmon|siakap|bawal|tenggiri|kembung|selar|keli|tilapia|patin|cencaru|sardin\w*|bilis|anchov\w*|seafood|makanan laut|haruan|jenahak|kerapu|pari|stingray|scallop|oyster|tiram)\b/,140,120,'about 120 g'],
+ ['meat',/\b(ayam|chicken|daging|beef|lembu|kambing|mutton|lamb|pork|babi|itik|duck|turkey|meat|hati|liver|perut|tripe|sausages?|sosej|nuggets?|bebola|meatballs?|burger|ham|bacon|salami|kebab|satay|sate|kerbau|rusa|venison|puyuh|quail|gizzard|ampela|ceker|kaki ayam|sayap|wings?|drumstick|peha|dada|thigh|breast)\b/,220,120,'about 120 g'],
+ ['milk or yogurt',/\b(milk|susu|yogurt|yoghurt|dadih|cream|krim|lassi)\b/,65,240,'1 cup'],
+ ['beans or lentils',/\b(beans?|kacang|dhal|dal|lentils?|chickpeas?|kacang kuda|kacang merah|kacang hijau|kacang dal)\b/,120,100,'½ cup cooked'],
+ ['starchy vegetable',/\b(kentang|potato\w*|ubi|keledek|sweet potato|yam|keladi|taro|jagung|corn|sukun|breadfruit|pisang muda|plantain)\b/,90,150,'1 medium'],
+ ['fruit',/\b(buah\w*|fruits?|apples?|epal|bananas?|pisang|oranges?|oren|limau|mangoes?|mangga|papaya|betik|nanas|pineapple|tembikai|watermelon|anggur|grapes?|durian|rambutan|langsat|duku|ciku|cempedak|nangka|jackfruit|kiwi|pears?|berr\w*|strawberr\w*|blueberr\w*|dragon fruit|buah naga|jambu|guava|kurma|dates?|lychee|laici|longan|mata kucing|salak|manggis|mangosteen|melon|honeydew|avocado|alpukat|kismis|raisins?|prunes?|cherr\w*)\b/,60,120,'1 fruit or 1 cup'],
+ ['bread',/\b(bread|roti|toast|sandwich|buns?|baguette|wholemeal|gardenia|massimo|bagel|tortilla|wrap|pita|naan|chapati|capati|paratha|prata)\b/,265,60,'2 slices or 1 piece'],
+ ['rice, noodles or porridge',/\b(nasi|rice|beras|mee|mi|noodles?|bihun|meehoon|mee hoon|kuey ?teow|kway teow|pasta|spaghetti|macaroni|laksa|udon|ramen|soba|maggi|bubur|porridge|congee|oats?|oatmeal|quinoa|couscous|ketupat|lemang|pulut|glutinous)\b/,140,180,'1 cup cooked'],
+ ['drink',/\b(air|juice|jus|drinks?|minuman|soda|cola|coke|pepsi|teh|tea|kopi|coffee|milo|horlicks|ovaltine|sirap|smoothie|shake|latte|cappuccino|mocha|soya|cincau|bandung|lemonade|kordial|cordial|100plus|isotonic)\b/,45,250,'1 glass'],
+ ['soup or curry',/\b(sup|soup|kari|curry|gulai|masak lemak|lemak|asam pedas|tomyam|tom yam|tom yum|rendang|kurma|korma|masak merah|masak kicap|paprik|sambal|kuzi|dalca|sayur lodeh|lodeh|stew|rebus|singgang|gulai)\b/,120,250,'1 serving'],
+ ['vegetable',/\b(sayur\w*|vegetables?|veg|veggies?|daun|bayam|spinach|kangkung|sawi|kubis|cabbage|kobis|brokoli|broccoli|lobak|carrots?|timun|cucumbers?|tomato\w*|terung|brinjal|eggplant|bendi|okra|labu|pumpkin|pucuk\w*|petai|jering|kacang panjang|kacang buncis|buncis|taugeh|tauge|sprouts?|cendawan|mushrooms?|kailan|kai lan|salad|lettuce|selada|celery|saderi|capsicum|peppers?|bawang\w*|onions?|shallots?|garlic|halia|ginger|serai|lemongrass|lengkuas|galangal|cili\w*|chil\w*|ulam\w*|pegaga|peria|bitter gourd|petola|zucchini|kale|choy|bok choy|pak choy|kangkong|asparagus|edamame|peas?|kacang pea|leeks?|daun sup|parsley|basil|selasih|mint|pudina|kucai)\b/,30,80,'1 cup']
+];
+/* Malay names put the food type first: sos cili, kerepek pisang, serbuk kunyit, jus oren */
+const HEAD=/ (sos|sauce|kerepek|keropok|serbuk|tepung|minyak|jus|juice|air|kuih|kek|pes|perencah|sirap|susu|biskut|roti|sup|kari|gulai) /;
+function family(name){const s=' '+name.toLowerCase()+' ';for(const [lab,re,k,g,p] of FAM)if(re.test(s))return {lab,k,g,p};return null}
+/* typo-tolerant lookup: "ayaam", "brocoli", "kangkong" */
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];let lo=i;for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,cur[j])}if(lo>max)return max+1;prev=cur}return prev[b.length]}
+const nearC=new Map();
+function near(name,word){
+  const n=norm(name);if(!n||n.length<4)return null;const ck=n+'|'+(word?1:0);if(nearC.has(ck))return nearC.get(ck);
+  let best=null,bd=9;const tol=w=>w.length>=8?2:1;
+  for(const k of CALK){if(k.length<4)continue;const d=lev(n,k,tol(k));if(d<=tol(k)&&d<bd){bd=d;best=k}}
+  if(!best&&word){const ws=n.split(' ').filter(w=>w.length>=5);
+    for(const k of CALK){if(k.includes(' ')||k.length<4)continue;for(const w of ws){const d=lev(w,k,tol(k));if(d<=tol(k)&&d<bd){bd=d;best=k}}}}
+  nearC.set(ck,best);return best;
+}
+/* est(text) → {kcal, how, src}. src: list | claude | close | family | guess */
+function est(raw,noGuess){
+  const r=qty(raw),a=amount(r.b),base=(a?a.rest:r.b).trim();if(!base)return null;
+  let hit=look(base),src=hit?(hit.src==='claude'?'claude':'list'):null,note='',F=null;
+  if(hit&&src==='list'&&!CAL[norm(base)]){const head=norm(base).split(' ')[0],hf=HEAD.test(' '+head+' ')&&family(head);if(hf&&!CAL[head]){F=hf;hit=null}}
+  if(!hit){const c=near(base);if(c){hit=CAL[c];src='close';note='close match: '+c}}
+  if(!hit){const hd=norm(base).split(' ')[0];F=F||(HEAD.test(' '+hd+' ')&&family(hd))||family(base);if(F){hit={kcal:Math.round(F.k*F.g/100),portion:F.p};src='family';note='estimated as '+F.lab}}
+  if(!hit){const c=near(base,true);if(c){hit=CAL[c];src='close';note='close match: '+c}}
+  if(!hit){if(noGuess)return null;hit={kcal:150,portion:'1 serving'};src='guess';note='rough guess, please check'}
+  let kcal=hit.kcal,how=hit.portion;
+  if(a){
+    const P=portionAmt(hit.portion),uf=a.u?a.u[0]:'n';
+    if(uf==='n')kcal=hit.kcal*(P.u[0]==='n'?a.n/P.n:a.n);
+    else{const amt=a.n*a.u[1];
+      if(P.u[0]!=='n'&&P.n*P.u[1]>0)kcal=hit.kcal*amt/(P.n*P.u[1]);
+      else{const d=F||family(base)||{k:150};kcal=amt*d.k/100}}
+    how=a.txt;
+  }
+  kcal=Math.max(0,Math.round(kcal*r.q));
+  return {kcal,how:(r.q!==1?r.q+' × ':'')+how,src,note,base};
+}
+function ingCal(meal,name){const lk=name.toLowerCase();if(meal.k&&meal.k[lk]!=null)return meal.k[lk];const e=est(name);return e?e.kcal:null}
 function mealCal(meal){
   if(meal.t!=null)return {kcal:meal.t,unknown:0,set:true};
-  if(!meal.i.length){const l=look(meal.n);return l?{kcal:l.kcal,unknown:0,set:true}:{kcal:0,unknown:0,set:false}}
+  if(!meal.i.length){const l=est(meal.n,true);return l?{kcal:l.kcal,unknown:0,set:true}:{kcal:0,unknown:0,set:false}}
   let kcal=0,unknown=0;for(const i of meal.i){const c=ingCal(meal,i);if(c==null)unknown++;else kcal+=c}
   return {kcal,unknown,set:meal.i.length>0};
 }
@@ -547,19 +650,27 @@ function chips(filter){
   $('#chips').innerHTML=list.map(m=>`<button type="button" class="chip" data-n="${esc(m.n)}">${esc(m.n)}</button>`).join('');
 }
 let sm=null, smOK=false, pending=0, ed={};
-function outLabels(){const o=$('#m-out').checked;$('#ing-l').textContent=o?'Items ordered':'Ingredients';$('#ing-h').textContent=o?'Kept off the shopping list. Write x2 for more than one, e.g. roti canai x2.':'Ingredients go straight onto the shopping list. Write x2 for more than one.'}
+function outLabels(){const o=$('#m-out').checked;$('#ing-l').textContent=o?'Items ordered':'Ingredients';$('#ing-h').textContent=o?'Kept off the shopping list. Write x2 for more than one, e.g. roti canai x2.':'Ingredients go straight onto the shopping list. Add amounts if you like: 200g ayam, 2 biji telur, ½ cawan nasi.'}
 function kcRows(){
   const seen=new Set(), names=splitIng($('#m-ing').value).filter(n=>{const l=n.toLowerCase();if(seen.has(l))return false;seen.add(l);return true});
   $('#kc-w').hidden=!names.length;
-  $('#kc').innerHTML=names.map((n,ix)=>{const l=n.toLowerCase(),r=qty(n),lk=look(r.b),v=ed[l]!=null?ed[l]:(lk?lk.kcal*r.q:'');const src=lk?(lk.src==='claude'?'Claude estimate, ':'')+(r.q!==1?r.q+' × ':'')+lk.portion:'Not in the built-in list';return `<div class="kr"><span>${esc(n)}<span class="kp">${esc(src)}</span></span><input type="number" min="0" inputmode="numeric" id="kc-${ix}" data-l="${esc(l)}" data-n="${esc(n)}" value="${esc(v)}" placeholder="?" aria-label="kcal for ${esc(n)}"><span>kcal</span></div>`}).join('');
+  const SRC={list:'',claude:'Claude estimate · ',close:'',family:'',guess:''};
+  $('#kc').innerHTML=names.map((n,ix)=>{const l=n.toLowerCase(),e=est(n),v=ed[l]!=null?ed[l]:(e?e.kcal:'');const g=e&&(e.src==='family'||e.src==='guess')&&ed[l]==null;
+    const src=e?SRC[e.src]+e.how+(e.note?' · '+e.note:''):'';
+    return `<div class="kr${g?' gs':''}"><span>${esc(n)}<span class="kp">${esc(src)}</span></span><input type="number" min="0" inputmode="numeric" id="kc-${ix}" data-l="${esc(l)}" data-n="${esc(n)}"${g?` data-g="${esc(e.base)}"`:''} value="${esc(v)}" placeholder="?" aria-label="kcal for ${esc(n)}"><span>kcal</span></div>`}).join('');
+  autoAsk();
   kcSum();
 }
 function kcSum(){
   let sum=0,unk=0;document.querySelectorAll('#kc input').forEach(x=>{if(x.value==='')unk++;else sum+=+x.value});
   const t=$('#m-total').value;
   $('#k-sum').textContent=t!==''?'Meal total: '+fk(+t)+' kcal (your total)':'Meal total: ~'+fk(sum)+' kcal'+(unk?' + '+unk+' unknown':'');
-  $('#k-est').hidden=!(unk&&smOK);
+  const gs=document.querySelectorAll('#kc input[data-g]').length;
+  $('#k-est').hidden=!((unk||gs)&&smOK&&!pending);
+  $('#k-g').hidden=!gs;$('#k-g').textContent=gs?gs+' estimated from the food type (yellow). Change any that look off.':'';
 }
+const asked=new Set();let askT=null;
+function autoAsk(){clearTimeout(askT);if(!smOK)return;askT=setTimeout(()=>{const names=[...new Set([...document.querySelectorAll('#kc input[data-g]')].filter(x=>ed[x.dataset.l]==null).map(x=>x.dataset.g))].filter(n=>!asked.has(n.toLowerCase()));if(!names.length||!editing)return;names.forEach(n=>asked.add(n.toLowerCase()));estimate(names)},1200)}
 async function estimate(names){
   if(!sm||!names.length)return;
   pending++;$('#k-msg').textContent='Asking Claude for estimates…';
@@ -677,7 +788,7 @@ $('#week').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)
 $('#pan').addEventListener('submit',e=>{
   e.preventDefault();
   const n=$('#m-name').value.trim(), i=splitIng($('#m-ing').value), {d,t}=editing, k={}, tv=$('#m-total').value;
-  document.querySelectorAll('#kc input').forEach(x=>{if(x.value==='')return;const r=qty(x.dataset.n),lk=look(r.b);if(!lk||+x.value!==lk.kcal*r.q)k[x.dataset.l]=Math.max(0,Math.round(+x.value))});
+  document.querySelectorAll('#kc input').forEach(x=>{if(x.value==='')return;const e=est(x.dataset.n);if(!e||+x.value!==e.kcal)k[x.dataset.l]=Math.max(0,Math.round(+x.value))});
   const meal={n,i};if($('#m-out').checked)meal.out=true;if(Object.keys(k).length)meal.k=k;if(tv!=='')meal.t=Math.max(0,Math.round(+tv));
   commit(()=>{const w=S.weeks[cur]=S.weeks[cur]||{};if(n)w[d+'-'+t]=meal;else delete w[d+'-'+t]});
   close();
@@ -693,7 +804,7 @@ $('#m-ing').addEventListener('input',()=>{clearTimeout(kcT);kcT=setTimeout(kcRow
 $('#kc').addEventListener('input',e=>{const x=e.target;if(x.dataset.l==null)return;ed[x.dataset.l]=x.value;kcSum()});
 $('#m-total').addEventListener('input',kcSum);
 $('#m-out').addEventListener('change',outLabels);
-$('#k-est').addEventListener('click',()=>{const names=[...document.querySelectorAll('#kc input')].filter(x=>x.value==='').map(x=>qty(x.dataset.n).b);estimate(names)});
+$('#k-est').addEventListener('click',()=>{const names=[...document.querySelectorAll('#kc input')].filter(x=>x.value===''||x.dataset.g).map(x=>x.dataset.g||qty(x.dataset.n).b);estimate([...new Set(names)])});
 $('#chips').addEventListener('click',e=>{
   const c=e.target.closest('.chip');if(!c)return;
   for(const w of Object.values(S.weeks))for(const m of Object.values(w))if(m.n===c.dataset.n){$('#m-name').value=m.n;$('#m-ing').value=m.i.join('\n');ed=Object.assign({},m.k||{});$('#m-total').value=m.t!=null?m.t:'';$('#m-out').checked=!!m.out;outLabels();kcRows();return}
