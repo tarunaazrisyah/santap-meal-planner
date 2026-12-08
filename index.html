@@ -92,6 +92,12 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--surf);border:1px solid var(--line)}
 .note.sg{background:var(--mus-soft);border-color:transparent;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 12px}
+.legend[hidden]{display:none}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend b{color:var(--ink)}
+.sw{width:24px;height:6px;border-radius:3px;background:var(--ok);flex:none}
+.sw.hi{background:var(--pri)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;padding-bottom:48px}
 .side{display:grid;gap:18px;position:sticky;top:84px}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
@@ -225,6 +231,7 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
   </div>
   <p class="note" id="sample" hidden>This is a sample Malaysian week to show how it works. Edit any meal, or press Clear week and then Suggest meals to start your own.</p>
   <p class="note sg" id="sug-note" hidden>Dashed yellow cards are suggestions, picked to land near your daily target. New suggestions swaps all of them for a different week; to keep one, open it and press Save meal.</p>
+  <div class="legend" id="legend" hidden><span><b>Day totals vs your daily target</b></span><span><i class="sw" aria-hidden="true"></i>Green: at or under target (kcal left)</span><span><i class="sw hi" aria-hidden="true"></i>Red: over target (kcal over)</span><span id="lg-t"></span></div>
   <div class="layout">
     <section class="card board" aria-label="Meals for the week"><div class="grid" id="week"></div></section>
     <aside class="side">
@@ -414,9 +421,11 @@ function render(){
     }
     dayK.push(dk);
     const ov=T&&dk>T;
-    html+=`<div class="row${isT?' today':''}"><div class="dc"><b>${DAYS[d]}</b><span class="dd">${DEN[d]} ${fmt(date)}${isT?'<span class="badge">Hari ini</span>':''}</span><span class="dk">${dk?'~'+fk(dk)+' kcal':'No meals yet'}</span>${T&&dk?`<div class="meter" aria-hidden="true"><i class="${ov?'hi':''}" style="width:${Math.min(100,dk/T*100)}%"></i></div><span class="tl${ov?' hi':''}">${ov?fk(dk-T)+' over':fk(T-dk)+' left'}</span>`:''}</div>${cells}</div>`;
+    html+=`<div class="row${isT?' today':''}"><div class="dc"${T&&dk?` title="${fk(dk)} kcal planned, ${ov?fk(dk-T)+' kcal over':fk(T-dk)+' kcal under'} your ${fk(T)} kcal daily target"`:''}><b>${DAYS[d]}</b><span class="dd">${DEN[d]} ${fmt(date)}${isT?'<span class="badge">Hari ini</span>':''}</span><span class="dk">${dk?'~'+fk(dk)+' kcal':'No meals yet'}</span>${T&&dk?`<div class="meter" aria-hidden="true"><i class="${ov?'hi':''}" style="width:${Math.min(100,dk/T*100)}%"></i></div><span class="tl${ov?' hi':''}">${ov?fk(dk-T)+' kcal over':fk(T-dk)+' kcal left'}</span>`:''}</div>${cells}</div>`;
   }
   $('#week').innerHTML=html;
+  $('#legend').hidden=!T;
+  $('#lg-t').textContent=T?'Target: '+fk(T)+' kcal a day. Change it in Daily target above.':'';
   const mx=Math.max(1,T||0,...dayK)*1.05, fed=dayK.filter(Boolean);
   $('#cal').innerHTML=dayK.map((k,d)=>`<div><span>${DEN[d]}</span><span class="cbar"><i class="${T&&k>T?'hi':''}" style="width:${k/mx*100}%"></i>${T?`<s style="left:${T/mx*100}%"></s>`:''}</span><b>${k?fk(k):'—'}</b></div>`).join('');
   $('#ins-s').textContent=T?'Line = '+fk(T)+' kcal target':'kcal by day';
