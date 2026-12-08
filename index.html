@@ -202,6 +202,12 @@ body.nlb.selon .foot{padding-bottom:180px}
 .pan label.f{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
 .pan input[type=text],.pan textarea,.pan input[type=number]{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .pan textarea{min-height:120px;resize:vertical}
+.ingh{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lst{display:flex;gap:6px;margin:10px 0 6px}
+.lb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surf2);color:var(--mute);cursor:pointer}
+.lb svg{width:14px;height:14px}
+.lb:hover{color:var(--ink)}
+.lb[aria-pressed="true"]{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
 .hint{font-size:12px;color:var(--mute);margin:6px 0 0}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;margin-top:6px;cursor:pointer;font-weight:500}
 .ck input{width:18px;height:18px;accent-color:var(--pri);flex:none}
@@ -345,7 +351,7 @@ body.selon{padding-bottom:110px}
     <label class="f" for="m-name">Meal</label>
     <input type="text" id="m-name" autocomplete="off" placeholder="e.g. Ayam masak merah">
     <label class="ck" for="m-out"><input type="checkbox" id="m-out"> Bought or eating out (mamak, kedai, gerai)</label>
-    <label class="f" for="m-ing" id="ing-l">Ingredients</label>
+    <div class="ingh"><label class="f" for="m-ing" id="ing-l">Ingredients</label><div class="lst" role="group" aria-label="List style"><button type="button" class="lb" id="ls-b" aria-pressed="false" title="Bullet points"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="2.5" cy="4" r="1.3" fill="currentColor"/><circle cx="2.5" cy="8" r="1.3" fill="currentColor"/><circle cx="2.5" cy="12" r="1.3" fill="currentColor"/><path d="M6 4h8M6 8h8M6 12h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bullets</button><button type="button" class="lb" id="ls-n" aria-pressed="false" title="Numbered list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 2.6l1.1-.6v4M1.5 6h2.4M1.5 9.3c.3-.6 1.8-.8 2 .1.2.9-2 1.6-2 2.6h2.2M6.5 4h7.5M6.5 11h7.5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Numbers</button></div></div>
     <textarea id="m-ing" placeholder="One per line, or separated by commas"></textarea>
     <p class="hint" id="ing-h">Ingredients go straight onto the shopping list. Add amounts if you like: 200g ayam, 2 biji telur, ½ cawan nasi.</p>
     <div id="kc-w"><label class="f">Calories per serving</label><div class="kc" id="kc"></div>
@@ -379,7 +385,11 @@ const parse=k=>{const p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2
 const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
 const monday=d=>addDays(d,-((d.getDay()+6)%7));
 const fmt=d=>d.getDate()+' '+MON[d.getMonth()];
-const splitIng=s=>s.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+/* list markers typed or added by the Bullets / Numbers buttons: "• ", "- ", "1. ", "2) " */
+const MK=/^\s*(?:[•●◦▪*–-]\s*|\d{1,2}[.)]\s+)/;
+const splitIng=s=>s.split(/[\n,]+/).map(x=>x.replace(MK,'').trim()).filter(Boolean);
+let lsty='';
+const fmtIng=(a,st)=>a.map((x,i)=>st==='b'?'• '+x:st==='n'?(i+1)+'. '+x:x).join('\n');
 const fk=n=>Math.round(n).toLocaleString('en');
 
 const STOP=new Set(['fresh','chopped','sliced','diced','minced','large','small','medium','ripe','frozen','organic','of','some','a','cooked','raw','boneless','skinless','grated','shredded','plain','low','fat','full','whole-grain','wholemeal','free','range','lean','dried','ground','leftover','leftovers','with','and','bungkus','sisa','lebihan']);
@@ -713,7 +723,8 @@ function open(d,t){
   $('#m-out').checked=!!(meal&&meal.out);outLabels();
   $('#pan').style.setProperty('--c',getComputedStyle(document.querySelector('.t-'+t)).getPropertyValue('--c'));
   $('#m-name').value=meal?meal.n:'';
-  $('#m-ing').value=meal?meal.i.join('\n'):'';
+  lsty=meal&&meal.ls||'';lsUI();
+  $('#m-ing').value=meal?fmtIng(meal.i,lsty):'';
   $('#m-total').value=meal&&meal.t!=null?meal.t:'';
   ed=Object.assign({},meal&&meal.k||{});$('#k-msg').textContent='';kcRows();
   $('#m-del').hidden=!meal;
@@ -811,7 +822,7 @@ $('#pan').addEventListener('submit',e=>{
   e.preventDefault();
   const n=$('#m-name').value.trim(), i=splitIng($('#m-ing').value), {d,t}=editing, k={}, tv=$('#m-total').value;
   document.querySelectorAll('#kc input').forEach(x=>{if(x.value==='')return;const e=est(x.dataset.n);if(!e||+x.value!==e.kcal)k[x.dataset.l]=Math.max(0,Math.round(+x.value))});
-  const meal={n,i};if($('#m-out').checked)meal.out=true;if(Object.keys(k).length)meal.k=k;if(tv!=='')meal.t=Math.max(0,Math.round(+tv));
+  const meal={n,i};if(lsty&&i.length)meal.ls=lsty;if($('#m-out').checked)meal.out=true;if(Object.keys(k).length)meal.k=k;if(tv!=='')meal.t=Math.max(0,Math.round(+tv));
   commit(()=>{const w=S.weeks[cur]=S.weeks[cur]||{};if(n)w[d+'-'+t]=meal;else delete w[d+'-'+t]});
   close();
   if(n&&meal.t==null)estimate(i.filter(x=>ingCal(meal,x)==null).map(x=>qty(x).b));
@@ -822,14 +833,42 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)close()});
 $('#m-name').addEventListener('input',e=>chips(e.target.value));
 let kcT=null;
-$('#m-ing').addEventListener('input',()=>{clearTimeout(kcT);kcT=setTimeout(kcRows,250)});
+$('#m-ing').addEventListener('input',()=>{clearTimeout(kcT);kcT=setTimeout(kcRows,250);lsDetect()});
+/* Bullets / Numbers for the ingredients box */
+function lsUI(){$('#ls-b').setAttribute('aria-pressed',lsty==='b');$('#ls-n').setAttribute('aria-pressed',lsty==='n')}
+const NUM=/^\s*\d{1,2}[.)]\s*/;
+const renum=t=>{let k=0;return t.split('\n').map(l=>NUM.test(l)?(++k)+'. '+l.replace(NUM,''):l).join('\n')};
+function lsDetect(){
+  const L=$('#m-ing').value.split('\n').filter(l=>l.trim());if(!L.length)return;
+  const st=L.every(l=>/^\s*[•●◦▪*–-]/.test(l))?'b':L.every(l=>/^\s*\d{1,2}[.)]\s/.test(l))?'n':L.some(l=>MK.test(l))?lsty:'';
+  if(st!==lsty){lsty=st;lsUI()}
+}
+function setLs(st){
+  const ta=$('#m-ing');lsty=lsty===st?'':st;
+  const lines=ta.value.split('\n').map(x=>x.replace(MK,'').trim()).filter(Boolean);
+  ta.value=lines.length?fmtIng(lines,lsty):lsty==='b'?'• ':lsty==='n'?'1. ':'';
+  lsUI();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);kcRows();
+}
+$('#ls-b').addEventListener('click',()=>setLs('b'));
+$('#ls-n').addEventListener('click',()=>setLs('n'));
+$('#m-ing').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!lsty||e.isComposing||e.shiftKey)return;
+  const ta=e.target,v=ta.value,s=ta.selectionStart,en=ta.selectionEnd,ls=v.lastIndexOf('\n',s-1)+1,le=v.indexOf('\n',en),lineEnd=le<0?v.length:le;
+  e.preventDefault();
+  let pre,post;
+  if(/^\s*(?:[•●◦▪*–-]|\d{1,2}[.)])\s*$/.test(v.slice(ls,lineEnd))){pre=v.slice(0,ls);post=v.slice(lineEnd).replace(/^\n/,'')} // Enter on an empty item ends the list there
+  else{pre=v.slice(0,s)+'\n'+(lsty==='b'?'• ':'0. ');post=v.slice(en)}
+  if(lsty==='n'){pre=renum(pre);post=renum(pre+post).slice(pre.length)}
+  ta.value=pre+post;ta.setSelectionRange(pre.length,pre.length);
+  ta.dispatchEvent(new Event('input',{bubbles:true}));
+});
 $('#kc').addEventListener('input',e=>{const x=e.target;if(x.dataset.l==null)return;ed[x.dataset.l]=x.value;kcSum()});
 $('#m-total').addEventListener('input',kcSum);
 $('#m-out').addEventListener('change',outLabels);
 $('#k-est').addEventListener('click',()=>{const names=[...document.querySelectorAll('#kc input')].filter(x=>x.value===''||x.dataset.g).map(x=>x.dataset.g||qty(x.dataset.n).b);estimate([...new Set(names)])});
 $('#chips').addEventListener('click',e=>{
   const c=e.target.closest('.chip');if(!c)return;
-  for(const w of Object.values(S.weeks))for(const m of Object.values(w))if(m.n===c.dataset.n){$('#m-name').value=m.n;$('#m-ing').value=m.i.join('\n');ed=Object.assign({},m.k||{});$('#m-total').value=m.t!=null?m.t:'';$('#m-out').checked=!!m.out;outLabels();kcRows();return}
+  for(const w of Object.values(S.weeks))for(const m of Object.values(w))if(m.n===c.dataset.n){$('#m-name').value=m.n;lsty=m.ls||'';lsUI();$('#m-ing').value=fmtIng(m.i,lsty);ed=Object.assign({},m.k||{});$('#m-total').value=m.t!=null?m.t:'';$('#m-out').checked=!!m.out;outLabels();kcRows();return}
 });
 $('#list').addEventListener('change',e=>{
   const k=e.target.dataset.k;if(k==null)return;
@@ -869,7 +908,7 @@ $('#m-sug').addEventListener('click',()=>{
   const {t}=editing, cur_n=$('#m-name').value.trim().toLowerCase(), taken=new Set(Object.values(week()).map(m=>m.n.toLowerCase()));
   const opts=POOL[t].filter(e=>e[0].toLowerCase()!==cur_n), fresh=opts.filter(e=>!taken.has(e[0].toLowerCase()));
   const e=rnd(fresh.length?fresh:opts);
-  $('#m-name').value=e[0];$('#m-ing').value=splitIng(e[1]).join('\n');$('#m-out').checked=!!e[2];$('#m-total').value='';ed={};outLabels();kcRows();chips(e[0]);
+  $('#m-name').value=e[0];$('#m-ing').value=fmtIng(splitIng(e[1]),lsty);$('#m-out').checked=!!e[2];$('#m-total').value='';ed={};outLabels();kcRows();chips(e[0]);
 });
 $('#copyw').addEventListener('click',()=>{const p=S.weeks[key(addDays(parse(cur),-7))];if(p)commit(()=>{S.weeks[cur]=JSON.parse(JSON.stringify(p))})});
 
