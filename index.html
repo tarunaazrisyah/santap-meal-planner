@@ -200,6 +200,13 @@ body.nlb.selon .foot{padding-bottom:180px}
 .ov[hidden]{display:none}
 .pan{background:var(--surf);color:var(--ink);border-radius:20px;width:min(560px,100%);max-height:calc(100% - 8px);overflow:auto;padding:22px 24px;box-shadow:var(--sh2)}
 .pan h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+/* editor title row stays at the top while the form scrolls, with the close button */
+.phead{position:sticky;top:-22px;z-index:3;display:flex;align-items:flex-start;gap:12px;margin:-22px -24px 0;padding:18px 18px 8px 24px;background:var(--surf);border-radius:20px 20px 0 0}
+.phead h2{flex:1;margin:4px 0 0}
+.pclose{flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surf2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.pclose:hover{background:var(--bg)}
+.pclose svg{width:18px;height:18px}
+@media(max-width:560px){.phead h2{font-size:19px}}
 .pan label.f{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
 .pan input[type=text],.pan textarea,.pan input[type=number]{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .pan textarea{min-height:120px;resize:vertical}
@@ -358,7 +365,7 @@ body.selon{padding-bottom:110px}
 </footer>
 <div class="ov" id="ov" hidden>
   <form class="pan" id="pan" role="dialog" aria-modal="true" aria-labelledby="ed-h">
-    <h2 id="ed-h">Makan malam (Dinner), Isnin</h2>
+    <div class="phead"><h2 id="ed-h">Makan malam (Dinner), Isnin</h2><button type="button" class="pclose" id="m-x" aria-label="Close without saving" title="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <label class="f" for="m-name">Meal</label>
     <input type="text" id="m-name" autocomplete="off" placeholder="e.g. Ayam masak merah">
     <label class="ck" for="m-out"><input type="checkbox" id="m-out"> Bought or eating out (mamak, kedai, gerai)</label>
@@ -843,6 +850,7 @@ $('#pan').addEventListener('submit',e=>{
 });
 $('#m-del').addEventListener('click',()=>{const {d,t}=editing;commit(()=>{delete (S.weeks[cur]||{})[d+'-'+t]});close()});
 $('#m-cancel').addEventListener('click',close);
+$('#m-x').addEventListener('click',close);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)close()});
 $('#m-name').addEventListener('input',e=>chips(e.target.value));
