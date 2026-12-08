@@ -1,0 +1,25 @@
+# Santap: weekly meal planner
+
+A weekly meal planner for Malaysian meals. Plan sarapan, tengah hari, minum petang and makan malam for each day, see calories against a daily target, and get a tickable shopping list (senarai barang).
+
+It is a single `index.html` file with no build step and no server.
+
+## Features
+
+- **Week grid**: seven days with four meal slots each. Move between weeks, copy last week, clear a week, undo.
+- **Automatic calories**: about 340 built-in foods and dishes, including Malaysian ingredients (santan, ikan bilis, kangkung, belacan) and mamak and hawker dishes (nasi lemak, roti canai, char kuey teow, teh tarik). Write `x2` for quantities, such as `roti canai x2`. Every number can be changed in the meal editor.
+- **Daily target**: each day shows how far it is under or over your calorie target.
+- **Suggest meals**: fills the week with varied Malaysian dishes that land near your target. **New suggestions** swaps them for a different week, and **Suggest another** swaps a single meal.
+- **Bought or eating out**: meals from a mamak, kedai or gerai count towards calories but stay off the shopping list.
+- **Shopping list**: built from home-cooked ingredients, with counts and days. Tick items off or copy the list.
+- Light and dark mode; works on phones.
+
+## Use it
+
+Open `index.html` in a browser, or use the GitHub Pages site for this repository.
+
+Plans are saved in your browser's local storage, so they stay on the device and browser you use.
+
+## Notes
+
+Calorie figures are rough estimates for one serving, based on typical portions (about USDA averages) and commonly quoted Malaysian hawker figures. They are not medical or dietary advice.

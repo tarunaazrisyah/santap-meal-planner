@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Meal Planner</title>
+<meta name="claude:search" content="A Malaysian weekly meal planner app with a week grid of sarapan, tengah hari, minum petang and makan malam slots. Calories fill in automatically for home cooking and mamak or hawker dishes, checked against a daily target, with a tickable shopping list (senarai barang). Suggest and refresh buttons fill the week with varied dishes. Looks like a clean commercial dashboard with KPI cards, similar to meal-planning apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product, confident and clean like a shipped consumer app
+   IDEA a Malaysian meal-planning app dashboard: navbar, KPI cards, week planner grid, side panel
+   PICTURE the planner grid itself: days as rows, four meal columns of food cards
+   COLOUR warm white app ground, white cards, chili red brand, pandan green for on-target, turmeric for suggestions
+   TYPE Plus Jakarta Sans throughout, 800 for figures and titles
+   LAYOUT navbar; title and week switcher; 4 KPI cards; planner grid with sticky right panel on wide screens; panel drops below at 720px; rows become cards on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0f1211);--surf:light-dark(#ffffff,#181c1b);--surf2:light-dark(#faf9f7,#1f2422);--ink:light-dark(#17191c,#f1f2ef);--mute:light-dark(#5f6670,#9aa2ab);--line:light-dark(#e8e5df,#2a302e);--pri:light-dark(#d93a28,#ff6b57);--pri-d:light-dark(#bb2f1e,#ff8573);--pri-soft:light-dark(#fdece9,#3a1d19);--ok:light-dark(#0f8a46,#45d184);--mus:light-dark(#b36f00,#f5b13d);--mus-soft:light-dark(#fff3d6,#33290f);--tb:#f5a524;--tl:#12a150;--ts:#0ea5b7;--td:#e0402e;--sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07);--sh2:0 14px 34px rgba(16,24,40,.14)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:84px}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+.nav{background:var(--surf);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);line-height:1.1}
+.brand svg{width:36px;height:36px;flex:none}
+.brand small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
+.links{display:flex;gap:4px}
+.links a{padding:8px 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+.links a:hover{color:var(--ink);background:var(--surf2)}
+.links a.on{color:var(--pri);background:var(--pri-soft)}
+.nav .sp{flex:1}
+.save{font-size:13px;color:var(--mute);white-space:nowrap}
+.btn{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surf);padding:0 16px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:var(--sh)}
+.btn:hover{background:var(--surf2)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[hidden]{display:none}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-d)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#08140d)}
+.btn.ghost{box-shadow:none;background:transparent}
+.btn.ghost:hover{background:var(--surf)}
+.btn svg{width:16px;height:16px;flex:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-top:28px}
+h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0}
+.wk{display:flex;align-items:center;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--sh)}
+.wk button{min-width:40px;min-height:40px;border:0;background:transparent;border-radius:8px;font-size:18px}
+.wk button:hover{background:var(--surf2)}
+.wk b{padding:0 8px;white-space:nowrap;font-size:14px}
+.wk .tw{font-size:13px;font-weight:700;color:var(--pri);padding:0 10px}
+.wk .tw[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
+.kpi .l{font-size:13px;font-weight:600;color:var(--mute)}
+.kpi .v{font-size:clamp(26px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.kpi .v small{font-size:15px;font-weight:600;color:var(--mute);letter-spacing:0}
+.kpi .s{font-size:13px;color:var(--mute)}
+.kpi .s.hi{color:var(--pri);font-weight:600}
+.kpi .s.ok{color:var(--ok);font-weight:600}
+.kpi a{font-size:13px;font-weight:700;color:var(--pri);text-decoration:none;margin-top:auto}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:auto}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.meter i.hi{background:var(--pri)}
+.tgt{display:flex;align-items:center;gap:8px}
+.tgt input{width:100%;max-width:7.5em;font:800 24px/1.1 inherit;font-family:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;letter-spacing:-.02em}
+.tgt span{font-weight:600;color:var(--mute)}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 12px}
+.bar2 h2{font-size:19px;margin:0;font-weight:800;letter-spacing:-.01em}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--surf);border:1px solid var(--line)}
+.note.sg{background:var(--mus-soft);border-color:transparent;color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;padding-bottom:48px}
+.side{display:grid;gap:18px;position:sticky;top:84px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.board{overflow:hidden}
+.grid{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr))}
+.gh,.row{display:contents}
+.gh>div{padding:12px;font-size:13px;font-weight:700;border-bottom:1px solid var(--line);background:var(--surf2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gh>div i{font-style:normal;font-weight:500;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.t-b{--c:var(--tb)}
+.t-l{--c:var(--tl)}
+.t-s{--c:var(--ts)}
+.t-d{--c:var(--td)}
+.row>*{border-bottom:1px solid var(--line)}
+.row:last-child>*{border-bottom:0}
+.dc{padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--surf)}
+.row.today .dc{background:var(--pri-soft)}
+.dc b{font-size:15px;font-weight:800}
+.dd{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pri);color:#fff}
+.dk{font-size:13px;font-weight:700;margin-top:auto;white-space:nowrap}
+.dc .meter{margin-top:2px}
+.tl{font-size:12px;color:var(--ok);font-weight:600}
+.tl.hi{color:var(--pri)}
+.cell{padding:8px;background:var(--surf)}
+.row.today .cell{background:color-mix(in srgb,var(--pri-soft) 45%,var(--surf))}
+.slot{width:100%;height:100%;min-height:96px;text-align:left;border-radius:12px;border:1px solid var(--line);background:var(--surf);padding:10px 10px 10px 13px;display:flex;flex-direction:column;gap:3px;position:relative;box-shadow:var(--sh);transition:box-shadow .15s,transform .15s}
+.slot::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.slot:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.lab{display:none;font-size:12px;font-weight:600;color:var(--mute)}
+.nm{font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.ig{font-size:12px;color:var(--mute)}
+.pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.pill.sg{background:var(--mus-soft);color:var(--mus)}
+.pill.bt{background:color-mix(in srgb,var(--ts) 14%,var(--surf));color:light-dark(#0b6f7c,#5fd3e0)}
+.slot.sug{border-style:dashed;border-color:color-mix(in srgb,var(--tb) 70%,transparent);background:color-mix(in srgb,var(--mus-soft) 55%,var(--surf))}
+.slot.empty{box-shadow:none;border-style:dashed;background:transparent;align-items:center;justify-content:center;color:var(--mute);font-weight:600;font-size:13px}
+.slot.empty::before{display:none}
+.slot.empty:hover{color:var(--pri);border-color:var(--pri)}
+.side h3{margin:0;font-size:16px;font-weight:800}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px 12px;flex-wrap:wrap}
+.ph span{font-size:13px;color:var(--mute)}
+.pb{padding:0 18px 16px}
+.cal{display:grid;gap:9px;font-size:13px}
+.cal div{display:grid;grid-template-columns:2.6em minmax(0,1fr) 3.6em;gap:8px;align-items:center}
+.cal b{text-align:right;font-variant-numeric:tabular-nums}
+.cbar{height:10px;border-radius:5px;background:var(--surf2);position:relative;border:1px solid var(--line)}
+.cbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ok)}
+.cbar i.hi{background:var(--pri)}
+.cbar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.mix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.mix div{background:var(--surf2);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--mute);border:1px solid var(--line);line-height:1.25}
+.mix b{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
+.fine{font-size:12px;color:var(--mute);margin:14px 0 0}
+.list{margin:0;padding:0 18px 4px;list-style:none;max-height:520px;overflow:auto}
+.list li{border-top:1px solid var(--line)}
+.list label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:14px}
+.list input{width:18px;height:18px;accent-color:var(--ok);flex:none}
+.list .x{font-size:12px;color:var(--ok);font-weight:700}
+.list .d{font-size:12px;color:var(--mute);margin-left:auto;white-space:nowrap}
+.list .done span:first-of-type{text-decoration:line-through;color:var(--mute)}
+.empty-l{color:var(--mute);padding:12px 0;font-size:14px}
+.sbtn{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.sbtn .btn{flex:1;justify-content:center}
+.ov{position:fixed;inset:0;background:rgba(16,18,20,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.ov[hidden]{display:none}
+.pan{background:var(--surf);color:var(--ink);border-radius:20px;width:min(560px,100%);max-height:calc(100% - 8px);overflow:auto;padding:22px 24px;box-shadow:var(--sh2)}
+.pan h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.pan label.f{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+.pan input[type=text],.pan textarea,.pan input[type=number]{width:100%;font:16px/1.4 inherit;font-family:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pan textarea{min-height:120px;resize:vertical}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;margin-top:6px;cursor:pointer;font-weight:500}
+.ck input{width:18px;height:18px;accent-color:var(--pri);flex:none}
+.kc{display:grid;gap:6px}
+.kr{display:grid;grid-template-columns:minmax(0,1fr) 6.5em auto;gap:8px;align-items:center;font-size:14px}
+.kr .kp{display:block;font-size:12px;color:var(--mute)}
+.pan .kr input{text-align:right;padding:8px 10px}
+.pan .kr input:placeholder-shown{border-color:var(--tb)}
+.ktot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;margin-top:14px}
+.trow label{font-weight:600;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--surf2);padding:0 12px;font-size:13px;font-weight:500}
+.chip:hover{border-color:var(--pri);color:var(--pri)}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.pbtns .sp{flex:1}
+@media(max-width:1180px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.list{max-height:420px}}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.links{display:none}}
+@media(max-width:760px){.side{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:112px repeat(4,minmax(0,1fr))}.nm{font-size:13px}.dc{padding:10px}.cell{padding:6px}}
+@media(max-width:640px){.gh{display:none}.grid{display:block}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row>*{border-bottom:0}.row .dc{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:0;background:transparent}.row .dc .dk{margin:0 0 0 auto}.row .dc .meter{flex-basis:100%;margin:4px 0 0}.cell{padding:0;background:transparent}.row.today{background:var(--pri-soft)}.row.today .dc,.row.today .cell{background:transparent}.lab{display:block}.kpi .v{font-size:24px}.nav .save{display:none}.bar2{align-items:flex-start;flex-direction:column}.sub{display:none}}
+@media(max-width:420px){.btn.pri .t{display:none}.kpis{gap:10px}.kpi{padding:14px}}
+@keyframes pop{0%{transform:scale(.94);box-shadow:0 0 0 3px var(--tb)}60%{box-shadow:0 0 0 3px var(--tb)}100%{transform:none}}
+.slot.new{animation:pop .7s ease-out}
+@media(prefers-reduced-motion:reduce){.slot{transition:none}.slot:hover{transform:none}.slot.new{animation:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#planner" aria-label="Santap meal planner">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#d93a28"/><path d="M7 18h22a11 11 0 0 1-22 0z" fill="#fff"/><path d="M11.5 17.5a6.5 5.5 0 0 1 13 0z" fill="#ffd9d2"/><path d="M22 6.5c1.8 1.6 1.8 3.4 0 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17.5 8c1.4 1.2 1.4 2.6 0 3.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg>
+      <span>Santap<small>Weekly meal planner</small></span>
+    </a>
+    <nav class="links" aria-label="Sections"><a href="#planner" class="on">Planner</a><a href="#insights">Insights</a><a href="#shopping">Shopping list</a></nav>
+    <span class="sp"></span>
+    <span class="save" id="save" aria-live="polite"></span>
+    <button class="btn pri" id="sugg" aria-label="Suggest meals"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z" fill="currentColor"/></svg><span class="t">Suggest meals</span></button>
+  </div>
+</header>
+<main class="wrap" id="planner">
+  <div class="hero">
+    <div><h1>Plan your week</h1><p class="sub">Malaysian meals, calories and your senarai barang in one place.</p></div>
+    <div class="wk"><button id="prev" aria-label="Previous week">‹</button><b id="range">This week</b><button id="next" aria-label="Next week">›</button><button class="tw" id="thisw">This week</button></div>
+  </div>
+  <section class="kpis" aria-label="Week summary">
+    <div class="kpi"><span class="l">Meals planned</span><span class="v" id="f-meals">0/28</span><div class="meter"><i id="m-meals"></i></div></div>
+    <div class="kpi"><span class="l">Average per day</span><span class="v"><span id="f-kcal">0</span> <small>kcal</small></span><span class="s" id="f-kcal-l"></span></div>
+    <div class="kpi"><label class="l" for="tgt">Daily target</label><div class="tgt"><input type="number" id="tgt" min="0" step="50" inputmode="numeric" placeholder="None"><span>kcal</span></div><span class="s">Each day is checked against this</span></div>
+    <div class="kpi"><span class="l">Items to buy</span><span class="v" id="f-items">0</span><a href="#shopping">Open shopping list →</a></div>
+  </section>
+  <div class="bar2">
+    <h2>This week's menu</h2>
+    <div class="tools">
+      <button class="btn ghost" id="undo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4L2 7l3 3M2.5 7H10a4 4 0 0 1 0 8H7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button>
+      <button class="btn" id="refr"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Refresh suggestions</button>
+      <button class="btn" id="copyw">Copy last week</button>
+      <button class="btn ghost" id="clear">Clear week</button>
+    </div>
+  </div>
+  <p class="note" id="sample" hidden>This is a sample Malaysian week to show how it works. Edit any meal, or press Clear week and then Suggest meals to start your own.</p>
+  <p class="note sg" id="sug-note" hidden>Dashed yellow cards are suggestions, picked to land near your daily target. New suggestions swaps all of them for a different week; to keep one, open it and press Save meal.</p>
+  <div class="layout">
+    <section class="card board" aria-label="Meals for the week"><div class="grid" id="week"></div></section>
+    <aside class="side">
+      <section class="card" id="insights">
+        <div class="ph"><h3>Minggu ini</h3><span id="ins-s"></span></div>
+        <div class="pb">
+          <div class="cal" id="cal" aria-label="Calories by day"></div>
+          <div class="mix" id="mix"></div>
+          <p class="fine">Calories are rough estimates for one serving. Home-cooked meals add up their ingredients; mamak and hawker dishes use commonly quoted Malaysian figures (nasi lemak bungkus about 400 kcal, roti canai about 300 a piece). Anything not in the built-in list can be typed in the meal editor.</p>
+        </div>
+      </section>
+      <section class="card" id="shopping">
+        <div class="ph"><h3 id="shop-h">Senarai barang</h3><span id="shop-s"></span></div>
+        <ul class="list" id="list"></ul>
+        <div class="sbtn"><button class="btn" id="untick">Untick all</button><button class="btn ok" id="copyl">Copy list</button></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<div class="ov" id="ov" hidden>
+  <form class="pan" id="pan" role="dialog" aria-modal="true" aria-labelledby="ed-h">
+    <h2 id="ed-h">Makan malam (Dinner), Isnin</h2>
+    <label class="f" for="m-name">Meal</label>
+    <input type="text" id="m-name" autocomplete="off" placeholder="e.g. Ayam masak merah">
+    <label class="ck" for="m-out"><input type="checkbox" id="m-out"> Bought or eating out (mamak, kedai, gerai)</label>
+    <label class="f" for="m-ing" id="ing-l">Ingredients</label>
+    <textarea id="m-ing" placeholder="One per line, or separated by commas"></textarea>
+    <p class="hint" id="ing-h">Ingredients go straight onto the shopping list. Write x2 for more than one.</p>
+    <div id="kc-w"><label class="f">Calories per serving</label><div class="kc" id="kc"></div>
+      <div class="ktot"><span id="k-sum">Meal total: 0 kcal</span><button type="button" class="btn" id="k-est" hidden>Estimate missing with Claude</button></div>
+      <p class="hint" id="k-msg"></p></div>
+    <div class="trow"><label for="m-total">Total kcal instead (optional, e.g. for leftovers)</label><input type="number" id="m-total" min="0" inputmode="numeric" placeholder="—"></div>
+    <div id="pick-w"><label class="f">Plan again</label><div class="chips" id="chips"></div></div>
+    <div class="pbtns">
+      <button type="button" class="btn" id="m-del">Remove</button>
+      <button type="button" class="btn" id="m-sug">↻ Suggest another</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="m-cancel">Cancel</button>
+      <button type="submit" class="btn pri">Save meal</button>
+    </div>
+  </form>
+</div>
+<script type="application/json" id="state" data-own>{"weeks":{},"checked":{}}</script>
+<script data-own>
+{
+const SRC=(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('script:not([data-own])').forEach(n=>n.remove());return '<!DOCTYPE html>\n'+c.outerHTML})();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='mealplan.v2';
+const TYPES=[['b','Sarapan','Breakfast'],['l','Tengah hari','Lunch'],['s','Minum petang','Tea time'],['d','Makan malam','Dinner']];
+const DAYS=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
+const DEN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const monday=d=>addDays(d,-((d.getDay()+6)%7));
+const fmt=d=>d.getDate()+' '+MON[d.getMonth()];
+const splitIng=s=>s.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+const fk=n=>Math.round(n).toLocaleString('en');
+
+const STOP=new Set(['fresh','chopped','sliced','diced','minced','large','small','medium','ripe','frozen','organic','of','some','a','cooked','raw','boneless','skinless','grated','shredded','plain','low','fat','full','whole-grain','wholemeal','free','range','lean','dried','ground','leftover','leftovers','with','and','bungkus','sisa','lebihan']);
+const sing=w=>w.length>3&&!/(ss|us)$/.test(w)?w.replace(/ies$/,'y').replace(/oes$/,'o').replace(/([^s])s$/,'$1'):w;
+const norm=s=>s.toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)).map(sing).join(' ');
+/* kcal for one typical serving, as eaten by one person (about USDA averages; hawker dishes use commonly quoted Malaysian figures) */
+const CAL={};
+('rice|205|1 cup cooked;brown rice|216|1 cup cooked;fried rice|330|1 cup;oat|150|½ cup dry;rolled oat|150|½ cup dry;granola|300|½ cup;cereal|110|1 cup;milk|122|1 cup;oat milk|120|1 cup;soy milk|100|1 cup;almond milk|40|1 cup;banana|105|1 medium;honey|64|1 tbsp;maple syrup|52|1 tbsp;jam|56|1 tbsp;sugar|48|1 tbsp;'+
+'tortilla|210|1 large;tortilla wrap|210|1 large;wrap|210|1 large;bread|160|2 slices;toast|160|2 slices;bagel|270|1;croissant|230|1;pita|165|1;naan|260|1;roti|120|1;pizza base|300|½ base;flour|114|¼ cup;pancake mix|160|⅓ cup;'+
+'spaghetti|270|75 g dry;pasta|270|75 g dry;noodle|220|1 cup cooked;egg noodle|220|1 cup cooked;rice noodle|190|1 cup cooked;quinoa|222|1 cup cooked;couscous|176|1 cup cooked;'+
+'chicken|250|150 g cooked;chicken breast|248|150 g cooked;chicken thigh|300|150 g cooked;whole chicken|440|200 g with skin;turkey|200|150 g;beef|280|125 g;minced beef|280|125 g;steak|320|150 g;pork|300|150 g;pork chop|300|1 chop;lamb|360|125 g;bacon|90|2 slices;sausage|170|1;ham|60|2 slices;'+
+'salmon|310|150 g;salmon fillet|310|150 g;fish|160|150 g;cod|155|150 g;tuna|140|1 small can;canned tuna|140|1 small can;prawn|100|100 g;shrimp|100|100 g;anchovy|60|15 g dried;sardine|190|1 can;'+
+'egg|72|1 large;tofu|180|½ block;tempeh|190|100 g;lentil|230|1 cup cooked;chickpea|135|½ cup;bean|115|½ cup;black bean|115|½ cup;kidney bean|110|½ cup;baked bean|190|½ cup;hummus|70|2 tbsp;'+
+'butter|102|1 tbsp;olive oil|119|1 tbsp;oil|120|1 tbsp;vegetable oil|120|1 tbsp;mayonnaise|94|1 tbsp;mayo|94|1 tbsp;peanut butter|190|2 tbsp;cream|100|2 tbsp;sour cream|60|2 tbsp;cream cheese|100|2 tbsp;coconut milk|110|¼ cup;coconut|70|¼ cup shredded;'+
+'cheese|115|30 g;cheddar|115|30 g;parmesan|42|2 tbsp grated;mozzarella|85|30 g;feta|75|30 g;yogurt|95|150 g;greek yogurt|150|¾ cup;ice cream|140|½ cup;'+
+'apple|95|1 medium;orange|62|1 medium;pear|100|1 medium;mango|99|1 cup;grape|104|1 cup;strawberry|50|1 cup;blueberry|85|1 cup;berry|70|1 cup;pineapple|82|1 cup;watermelon|46|1 cup;avocado|160|½ fruit;lemon|15|1;lime|15|1;raisin|85|2 tbsp;'+
+'potato|160|1 medium;sweet potato|115|1 medium;fries|310|medium portion;carrot|25|1 medium;onion|22|½ medium;spring onion|5|2 stalks;garlic|9|2 cloves;ginger|5|1 tsp;tomato|22|1 medium;canned tomato|20|½ cup;tomato paste|13|1 tbsp;tomato sauce|30|¼ cup;'+
+'cucumber|8|½ cup;lettuce|8|1 cup;romaine lettuce|8|1 cup;spinach|7|1 cup;kale|33|1 cup;cabbage|22|1 cup;bok choy|20|1 cup cooked;broccoli|31|1 cup;cauliflower|27|1 cup;mushroom|15|1 cup;zucchini|20|1 cup;eggplant|35|1 cup;corn|130|1 cup;pea|60|½ cup;green bean|35|1 cup;bell pepper|30|1 medium;pepper|30|1 medium;chili|5|1;celery|6|1 stalk;bean sprout|30|1 cup;'+
+'peanut|170|30 g;almond|164|30 g;walnut|185|30 g;cashew|160|30 g;chocolate|160|30 g;cracker|70|5;chip|150|30 g;tortilla chip|140|30 g;popcorn|95|3 cups;'+
+'soy sauce|9|1 tbsp;fish sauce|6|1 tbsp;oyster sauce|9|1 tbsp;ketchup|20|1 tbsp;mustard|10|1 tsp;salsa|10|2 tbsp;pesto|80|1 tbsp;curry paste|30|1 tbsp;sambal|70|2 tbsp;stock|15|1 cup;broth|15|1 cup;'+
+'salt|0|pinch;black pepper|0|pinch;salt and pepper|0|pinch;herb|1|pinch;spice|5|1 tsp;water|0|—;coffee|2|1 cup;tea|2|1 cup;juice|110|1 cup;orange juice|110|1 cup;'+
+'nasi|205|1 cup;nasi putih|205|1 cup;beras|170|¼ cup uncooked;pulut|170|1 cup cooked;santan|110|¼ cup;ikan bilis|60|15 g dried;kacang tanah|170|30 g;telur|72|1 large;telur rebus|72|1;telur mata|90|1 fried;telur dadar|200|2-egg omelette;timun|8|½ cup;ayam|250|150 g cooked;daging|280|125 g;daging lembu|280|125 g;kambing|300|125 g;ikan|160|150 g;ikan kembung|200|1 fish;ikan goreng|250|1 piece fried;udang|100|100 g;sotong|92|100 g;fish ball|70|5 pieces;bebola ikan|70|5 pieces;tauhu|180|½ block;tauhu goreng|200|2 pieces;tempe goreng|190|100 g;taugeh|30|1 cup;kangkung|20|1 cup;sawi|20|1 cup;choy sum|20|1 cup;kubis|22|1 cup;kacang panjang|30|1 cup;long bean|30|1 cup;bendi|30|1 cup;okra|30|1 cup;terung|35|1 cup;labu|50|1 cup;pumpkin|50|1 cup;lobak merah|25|1 medium;kentang|160|1 medium;bawang|22|½ medium;bawang besar|22|½ medium;bawang merah|15|3 shallots;shallot|15|3 shallots;bawang putih|9|2 cloves;halia|5|1 tsp;serai|5|1 stalk;lemongrass|5|1 stalk;kunyit|5|1 tsp;daun bawang|5|2 stalks;kucai|5|small handful;daun pandan|0|2 leaves;pandan|0|2 leaves;cili|5|1;cili padi|2|2;cili kering|60|2 tbsp paste;chilli paste|60|2 tbsp;belacan|10|1 tsp;kerisik|100|2 tbsp;kicap|50|1 tbsp sweet soy;kicap manis|50|1 tbsp;sos tiram|9|1 tbsp;gula|48|1 tbsp;gula melaka|50|1 tbsp;garam|0|pinch;minyak|120|1 tbsp;minyak masak|120|1 tbsp;tepung|114|¼ cup;mentega|102|1 tbsp;kaya|60|1 tbsp;susu|122|1 cup;susu pekat|62|1 tbsp;condensed milk|62|1 tbsp;evaporated milk|40|2 tbsp;mee|220|1 cup cooked;mee kuning|220|1 cup cooked;yellow noodle|220|1 cup cooked;kuey teow|190|1 cup cooked;mee hoon|190|1 cup cooked;bihun|190|1 cup cooked;roti|160|2 slices;pisang|105|1 medium;betik|60|1 cup;papaya|60|1 cup;tembikai|46|1 cup;nanas|82|1 cup;mangga|99|1 cup;jambu batu|37|1 fruit;guava|37|1 fruit;rambutan|75|5 fruits;durian|360|1 cup;manggis|75|4 fruits;mangosteen|75|4 fruits;limau|62|1 medium;kelapa parut|70|¼ cup;serunding|100|2 tbsp;nasi lemak|400|1 bungkus;nasi lemak ayam|750|with fried chicken;nasi ayam|600|1 plate;chicken rice|600|1 plate;nasi campur|650|1 plate, 3 sides;nasi kandar|800|1 plate;nasi goreng|640|1 plate;nasi goreng kampung|640|1 plate;nasi briyani|700|1 plate;nasi kerabu|530|1 plate;nasi dagang|530|1 plate;nasi impit|140|1 serving;ketupat|130|1 piece;lemang|250|1 piece;roti canai|300|1 piece;roti telur|350|1 piece;roti jala|90|1 piece;capati|120|1 piece;chapati|120|1 piece;thosai|160|1 piece;tosai|160|1 piece;murtabak|600|1 serving;mee goreng|660|1 plate;mee goreng mamak|660|1 plate;mee hoon goreng|520|1 plate;char kuey teow|740|1 plate;kuey teow goreng|740|1 plate;wantan mee|410|1 plate;wonton mee|410|1 plate;mee rebus|560|1 bowl;mee bandung|500|1 bowl;mee kari|570|1 bowl;curry mee|570|1 bowl;curry laksa|590|1 bowl;asam laksa|430|1 bowl;laksa|430|1 bowl;kuey teow soup|360|1 bowl;bubur ayam|300|1 bowl;yong tau foo|380|1 bowl;satay|40|1 stick;rendang|300|1 serving;rendang daging|300|1 serving;ayam masak merah|350|1 serving;kari ayam|350|1 serving;chicken curry|350|1 serving;ayam goreng|290|1 piece;sambal udang|250|1 serving;ikan bakar|300|1 fish;sayur campur|100|1 serving;kangkung belacan|120|1 plate;sayur lemak|200|1 bowl;sup sayur|80|1 bowl;dhal|150|1 bowl;dal|150|1 bowl;teh tarik|160|1 cup;teh|80|1 cup with condensed milk;teh o|50|1 cup;teh o ais|80|1 glass;teh ais|160|1 glass;kopi|110|1 cup with condensed milk;kopi o|60|1 cup;kopi o kosong|5|1 cup;milo|200|1 glass;milo ais|200|1 glass;sirap bandung|180|1 glass;air sirap|120|1 glass;air kosong|0|1 glass;karipap|130|1 piece;curry puff|130|1 piece;pisang goreng|150|1 piece;kuih|130|1 piece;kuih lapis|120|1 piece;kuih seri muka|180|1 piece;onde onde|40|1 piece;apam balik|200|1 slice;popiah|190|1 roll;keropok lekor|40|1 piece;cucur udang|110|1 piece;cendol|350|1 bowl;ais kacang|300|1 bowl;air batu campur|300|1 bowl;tau fu fa|150|1 bowl;tom yam paste|30|1 tbsp;tom yam|250|1 bowl')
+.split(';').forEach(r=>{const p=r.split('|');CAL[norm(p[0])]={kcal:+p[1],portion:p[2]}});
+const CALK=Object.keys(CAL).sort((a,b)=>b.length-a.length);
+function look(name){
+  const lk=name.toLowerCase();
+  if(S.cal&&S.cal[lk])return Object.assign({src:'claude'},S.cal[lk]);
+  const n=norm(name);
+  if(CAL[n])return CAL[n];
+  if(!n)return null;
+  const p=' '+n+' ';for(const k of CALK)if(p.includes(' '+k+' '))return CAL[k];
+  return null;
+}
+function qty(name){let m=name.match(/^\s*(\d+(?:\.\d+)?)\s*[x×]\s*(.+)$/i);if(m)return {q:+m[1],b:m[2].trim()};m=name.match(/^(.+?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*$/i);if(m)return {q:+m[2],b:m[1].trim()};return {q:1,b:name}}
+function ingCal(meal,name){const lk=name.toLowerCase();if(meal.k&&meal.k[lk]!=null)return meal.k[lk];const r=qty(name),l=look(r.b);return l?l.kcal*r.q:null}
+function mealCal(meal){
+  if(meal.t!=null)return {kcal:meal.t,unknown:0,set:true};
+  if(!meal.i.length){const l=look(meal.n);return l?{kcal:l.kcal,unknown:0,set:true}:{kcal:0,unknown:0,set:false}}
+  let kcal=0,unknown=0;for(const i of meal.i){const c=ingCal(meal,i);if(c==null)unknown++;else kcal+=c}
+  return {kcal,unknown,set:meal.i.length>0};
+}
+function calText(meal){
+  const c=mealCal(meal);
+  if(!c.set)return 'Calories not set';
+  return (meal.t!=null?'':'~')+fk(c.kcal)+' kcal'+(c.unknown?' + '+c.unknown+' unknown':'')+(meal.out?'':meal.i.length?' · '+meal.i.length+' item'+(meal.i.length>1?'s':''):'');
+}
+
+const SAMPLE=[
+[0,'b','Nasi lemak','nasi, santan, ikan bilis, kacang tanah, telur rebus, timun, sambal'],[0,'l','Nasi ayam','nasi ayam','out'],[0,'s','Teh tarik and karipap','teh tarik, karipap x2','out'],[0,'d','Ayam masak merah','ayam, tomato paste, bawang merah, bawang putih, cili kering, nasi, sawi'],
+[1,'b','Roti canai with dhal','roti canai x2, dhal, teh tarik','out'],[1,'l','Leftover ayam masak merah with rice','',555],[1,'s','Pisang goreng','pisang, tepung, minyak masak'],[1,'d','Ikan bakar with kangkung belacan','ikan kembung, kangkung, belacan, sambal, nasi'],
+[2,'b','Kaya toast and half-boiled eggs','roti, kaya, mentega, telur x2, kopi'],[2,'l','Mee goreng mamak','mee goreng mamak, teh o ais','out'],[2,'s','Betik and tembikai','betik, tembikai'],[2,'d','Sup sayur with tauhu goreng','lobak merah, kentang, kubis, tauhu, nasi'],
+[3,'b','Bubur ayam','beras, ayam, halia, daun bawang'],[3,'l','Nasi campur','nasi campur','out'],[3,'s','Kuih lapis and kopi','kuih lapis x2, kopi','out'],[3,'d','Daging rendang','daging, santan, kerisik, serai, cili kering, nasi'],
+[4,'b','Nasi lemak bungkus','nasi lemak','out'],[4,'l','Leftover rendang with rice','',505],[4,'d','Char kuey teow','kuey teow, udang, telur, taugeh, kucai, kicap, minyak masak'],
+[5,'b','Thosai and teh tarik','thosai x2, dhal, teh tarik','out'],[5,'l','Asam laksa','asam laksa','out'],[5,'s','Cendol','cendol','out'],[5,'d','Satay night','satay x10, nasi impit','out'],
+[6,'b','Mee hoon soup','mee hoon, bebola ikan, sawi, telur'],[6,'l','Nasi briyani family lunch','nasi briyani, sirap bandung','out'],[6,'d','Sayur lemak and ikan goreng','ikan, santan, kacang panjang, labu, kunyit, nasi']];
+
+/* Malaysian meal library for suggestions: [name, ingredients or items ordered, bought?] */
+const POOL={
+b:[['Nasi lemak','nasi, santan, ikan bilis, kacang tanah, telur rebus, timun, sambal'],['Nasi lemak bungkus','nasi lemak',1],['Roti canai with dhal','roti canai x2, dhal, teh tarik',1],['Thosai and kopi','thosai x2, dhal, kopi',1],['Kaya toast and half-boiled eggs','roti, kaya, mentega, telur x2, kopi'],['Bubur ayam','beras, ayam, halia, daun bawang'],['Mee hoon goreng','mee hoon, telur, sawi, kicap, minyak masak'],['Roti telur and teh tarik','roti telur, teh tarik',1],['Oats with pisang','oat, susu, pisang'],['Nasi goreng kampung','nasi, ikan bilis, kangkung, cili padi, telur, minyak masak'],['Capati with dhal','capati x2, dhal, teh o',1],['Pulut with serunding','pulut, serunding, kopi o'],['Telur dadar and roti','telur x2, bawang besar, cili, roti, minyak masak']],
+l:[['Nasi ayam','nasi ayam',1],['Nasi campur','nasi campur',1],['Mee goreng mamak','mee goreng mamak, teh o ais',1],['Nasi kerabu','nasi kerabu',1],['Asam laksa','asam laksa',1],['Curry laksa','curry laksa',1],['Yong tau foo','yong tau foo, air kosong',1],['Wantan mee','wantan mee, teh o ais',1],['Kuey teow soup','kuey teow soup',1],['Nasi dagang','nasi dagang',1],['Mee rebus','mee rebus',1],['Homemade chicken rice','nasi, ayam, timun, halia, bawang putih, kicap'],['Bihun sup bebola ikan','mee hoon, bebola ikan, sawi, daun bawang'],['Nasi goreng with telur mata','nasi, ayam, telur mata, kicap, sawi, minyak masak']],
+s:[['Teh tarik and karipap','teh tarik, karipap x2',1],['Pisang goreng','pisang, tepung, minyak masak'],['Kuih lapis and kopi','kuih lapis x2, kopi',1],['Cendol','cendol',1],['Betik and tembikai','betik, tembikai'],['Apam balik and teh o','apam balik, teh o',1],['Popiah','popiah x2',1],['Cucur udang','udang, tepung, taugeh, minyak masak'],['Kuih seri muka and teh','kuih seri muka, teh',1],['Keropok lekor','keropok lekor x5',1],['Rambutan','rambutan'],['Jambu batu','jambu batu'],['Onde-onde and teh o','onde onde x4, teh o',1]],
+d:[['Ayam masak merah','ayam, tomato paste, bawang merah, bawang putih, cili kering, nasi, sawi'],['Ikan bakar with kangkung belacan','ikan kembung, kangkung, belacan, sambal, nasi'],['Daging rendang','daging, santan, kerisik, serai, cili kering, nasi'],['Char kuey teow','kuey teow, udang, telur, taugeh, kucai, kicap, minyak masak'],['Sup sayur with tauhu goreng','lobak merah, kentang, kubis, tauhu, nasi'],['Sayur lemak and ikan goreng','ikan, santan, kacang panjang, labu, kunyit, nasi'],['Kari ayam with kentang','ayam, santan, kentang, curry paste, nasi'],['Sambal udang with rice','udang, sambal, bawang merah, timun, nasi'],['Satay night','satay x10, nasi impit',1],['Ayam goreng berempah','ayam, kunyit, serai, minyak masak, kubis, nasi'],['Steamed fish with halia','ikan, halia, kicap, daun bawang, sawi, nasi'],['Tom yam with rice','udang, sotong, mushroom, serai, tom yam paste, nasi'],['Mee kari','mee kari',1],['Telur bungkus and sayur campur','telur x2, sayur campur, nasi']]};
+const mk=e=>{const m={n:e[0],i:splitIng(e[1]),sug:true};if(e[2])m.out=true;return m};
+const pcal=e=>e._k!=null?e._k:(e._k=mealCal(mk(e)).kcal);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+/* fill = empty slots; refresh = slots holding earlier suggestions. Picks the mix of dishes per day that lands nearest the target, avoids repeats in the week */
+function suggest(mode){
+  const w=S.weeks[cur]=S.weeks[cur]||{}, prev={};
+  const isOpen=k=>mode==='fill'?!w[k]:!!(w[k]&&w[k].sug);
+  for(const k in w)if(isOpen(k))prev[k]=w[k].n;
+  const used=new Set();for(const k in w)if(!isOpen(k))used.add(w[k].n.toLowerCase());
+  const goal=S.target?S.target*0.95:null;
+  for(let d=0;d<7;d++){
+    const open=TYPES.map(x=>x[0]).filter(t=>isOpen(d+'-'+t));
+    if(!open.length)continue;
+    let fixed=0;for(const [t] of TYPES){const m=w[d+'-'+t];if(m&&!open.includes(t))fixed+=mealCal(m).kcal}
+    let best=null,bs=Infinity;
+    for(let n=0;n<80;n++){
+      const pick={};let tot=fixed,pen=0;
+      for(const t of open){const e=rnd(POOL[t]);pick[t]=e;tot+=pcal(e);if(used.has(e[0].toLowerCase()))pen+=500;if(prev[d+'-'+t]===e[0])pen+=400}
+      const sc=(goal?Math.abs(tot-goal):0)+pen+Math.random()*80;
+      if(sc<bs){bs=sc;best=pick}
+    }
+    for(const t of open){w[d+'-'+t]=mk(best[t]);used.add(best[t][0].toLowerCase())}
+  }
+}
+
+let S;
+try{S=JSON.parse($('#state').textContent)}catch(e){S={}}
+if(!S||typeof S!=='object')S={};
+S.weeks=S.weeks||{};S.checked=S.checked||{};S.cal=S.cal||{};
+let resume=false;
+try{if(localStorage.getItem(KEY+'.pending')==='1'){const ls=JSON.parse(localStorage.getItem(KEY));if(ls&&ls.weeks&&Object.keys(ls.weeks).length&&JSON.stringify(ls)!==JSON.stringify(S)){S=ls;S.checked=S.checked||{};S.cal=S.cal||{};resume=true}else localStorage.removeItem(KEY+'.pending')}}catch(e){}
+if(!Object.keys(S.weeks).length){try{const ls=JSON.parse(localStorage.getItem(KEY));if(ls&&ls.weeks&&Object.keys(ls.weeks).length){S=ls;S.checked=S.checked||{};S.cal=S.cal||{}}}catch(e){}}
+if(S.target===undefined)S.target=2000;
+const thisWeek=key(monday(new Date()));
+let cur=thisWeek, sample=false;
+if(!Object.keys(S.weeks).length){const w={};SAMPLE.forEach(([d,t,n,i,o])=>{const m={n,i:splitIng(i),sug:true};if(o==='out')m.out=true;else if(o)m.t=o;w[d+'-'+t]=m});S.weeks[cur]=w;sample=true}
+
+const undo=[];
+let art=null, pubT=null, editing=null;
+const artP=window.claude&&window.claude.use?window.claude.use('artifact').then(a=>(art=a||null)).catch(()=>null):Promise.resolve(null);
+const setSave=t=>{$('#save').textContent=t};
+
+const week=()=>S.weeks[cur]||{};
+function shopping(){
+  const m=new Map(), w=week();
+  for(let d=0;d<7;d++)for(const [t] of TYPES){const meal=w[d+'-'+t];if(!meal||meal.out)continue;for(const raw of meal.i){const r=qty(raw),k=r.b.toLowerCase();if(!m.has(k))m.set(k,{name:r.b,days:new Set(),n:0});const e=m.get(k);e.n+=r.q;e.days.add(d)}}
+  return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function render(){
+  const start=parse(cur), w=week(), ck=S.checked[cur]||{}, T=S.target;
+  const end=addDays(start,6);
+  $('#range').textContent=fmt(start)+' – '+fmt(end)+' '+end.getFullYear();
+  $('#thisw').hidden=cur===thisWeek;
+  let html=`<div class="gh"><div>Day</div>${TYPES.map(([t,lab,en])=>`<div class="t-${t}"><span class="dot"></span>${lab} <i>${en}</i></div>`).join('')}</div>`, count=0;
+  const dayK=[], per={b:0,l:0,d:0,s:0}, todayK=key(new Date());
+  for(let d=0;d<7;d++){
+    const date=addDays(start,d), isT=key(date)===todayK;
+    let dk=0, cells='';
+    for(const [t,lab,en] of TYPES){
+      const meal=w[d+'-'+t];
+      if(meal){count++;per[t]++;dk+=mealCal(meal).kcal}
+      cells+='<div class="cell">'+(meal
+        ?`<button class="slot t-${t}${meal.sug?' sug':''}${flashK.has(d+'-'+t)?' new':''}" data-d="${d}" data-t="${t}" aria-label="${en}, ${DAYS[d]}: ${esc(meal.n)}${meal.sug?' (suggested)':''}"><span class="lab">${lab} · ${en}</span><span class="nm">${esc(meal.n)}</span><span class="ig">${esc(calText(meal))}</span>${meal.out||meal.sug?`<span class="pills">${meal.out?'<span class="pill bt">Bought</span>':''}${meal.sug?'<span class="pill sg">Suggested</span>':''}</span>`:''}</button>`
+        :`<button class="slot empty t-${t}" data-d="${d}" data-t="${t}" aria-label="Add ${en.toLowerCase()} for ${DAYS[d]}"><span class="lab">${lab} · ${en}</span>+ Add meal</button>`)+'</div>';
+    }
+    dayK.push(dk);
+    const ov=T&&dk>T;
+    html+=`<div class="row${isT?' today':''}"><div class="dc"><b>${DAYS[d]}</b><span class="dd">${DEN[d]} ${fmt(date)}${isT?'<span class="badge">Hari ini</span>':''}</span><span class="dk">${dk?'~'+fk(dk)+' kcal':'No meals yet'}</span>${T&&dk?`<div class="meter" aria-hidden="true"><i class="${ov?'hi':''}" style="width:${Math.min(100,dk/T*100)}%"></i></div><span class="tl${ov?' hi':''}">${ov?fk(dk-T)+' over':fk(T-dk)+' left'}</span>`:''}</div>${cells}</div>`;
+  }
+  $('#week').innerHTML=html;
+  const mx=Math.max(1,T||0,...dayK)*1.05, fed=dayK.filter(Boolean);
+  $('#cal').innerHTML=dayK.map((k,d)=>`<div><span>${DEN[d]}</span><span class="cbar"><i class="${T&&k>T?'hi':''}" style="width:${k/mx*100}%"></i>${T?`<s style="left:${T/mx*100}%"></s>`:''}</span><b>${k?fk(k):'—'}</b></div>`).join('');
+  $('#ins-s').textContent=T?'Line = '+fk(T)+' kcal target':'kcal by day';
+  $('#mix').innerHTML=TYPES.map(([t,lab])=>`<div><b>${per[t]}/7</b>${lab}</div>`).join('');
+  const items=shopping(), left=items.filter(([k])=>!ck[k]).length;
+  $('#f-meals').textContent=count+'/28';
+  $('#m-meals').style.width=(count/28*100)+'%';
+  $('#f-items').textContent=left;
+  $('#f-kcal').textContent=fed.length?fk(fed.reduce((a,b)=>a+b,0)/fed.length):'—';
+  const over=T?fed.filter(k=>k>T).length:0, fl=$('#f-kcal-l');
+  fl.textContent=!fed.length?'Plan a meal to see this':!T?'No daily target set':over?over+' day'+(over>1?'s':'')+' over target':'All days on target';
+  fl.className='s'+(fed.length&&T?(over?' hi':' ok'):'');
+  if(document.activeElement!==$('#tgt'))$('#tgt').value=T==null?'':T;
+  $('#shop-s').textContent=items.length?left+' of '+items.length+' left':'';
+  $('#list').innerHTML=items.length?items.map(([k,e],ix)=>`<li><label class="${ck[k]?'done':''}"><input type="checkbox" id="it-${ix}" data-k="${esc(k)}"${ck[k]?' checked':''}><span>${esc(e.name)}</span>${e.n>1?`<span class="x">×${e.n}</span>`:''}<span class="d">${[...e.days].map(d=>DEN[d]).join(', ')}</span></label></li>`).join(''):'<li class="empty-l" style="border:0">No ingredients yet. Home-cooked meals add their ingredients here.</li>';
+  $('#sample').hidden=!(sample&&cur===thisWeek);
+  $('#undo').disabled=!undo.length;
+  const prevK=key(addDays(start,-7));
+  $('#copyw').hidden=!(count===0&&S.weeks[prevK]&&Object.keys(S.weeks[prevK]).length);
+  $('#clear').hidden=count===0;
+  const nSug=Object.values(w).filter(m=>m.sug).length;
+  const full=count===28, sg=$('#sugg');
+  sg.querySelector('.t').textContent=full&&nSug?'New suggestions':'Suggest meals';
+  sg.setAttribute('aria-label',sg.querySelector('.t').textContent);
+  sg.title=full&&!nSug?'Your week is full. Clear a meal or the week to get suggestions.':'';
+  $('#refr').hidden=!nSug;
+  $('#sug-note').hidden=!nSug;
+}
+function commit(fn){
+  undo.push(JSON.stringify(S));if(undo.length>40)undo.shift();
+  fn();sample=false;persist();render();
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'.pending','1')}catch(e){}
+  clearTimeout(pubT);pubT=setTimeout(publish,1800);
+  setSave('Saving…');
+}
+async function publish(){
+  if(!art)await artP;
+  if(!art){setSave('Saved in this browser only');return}
+  if(editing||pending){pubT=setTimeout(publish,1500);return}
+  const data=JSON.stringify(S).replace(/</g,'\\u003c');
+  const html=SRC.replace(/(<script type="application\/json" id="state" data-own="?"?>)[\s\S]*?(<\/script>)/,(m,a,b)=>a+data+b);
+  try{await art.publish(html);setSave('Saved');try{localStorage.removeItem(KEY+'.pending')}catch(e){}}
+  catch(e){const c=String(e&&(e.code||e.message||e));setSave(/conflict/.test(c)?'Updated elsewhere, reloading':/not_/.test(c)?'View only: changes stay in this browser':'Not saved, will retry');if(!/conflict|not_/.test(c))pubT=setTimeout(publish,5000)}
+}
+
+function chips(filter){
+  const seen=new Map();
+  for(const w of Object.values(S.weeks))for(const m of Object.values(w)){const k=m.n.toLowerCase();if(!seen.has(k)&&!/leftover/i.test(m.n))seen.set(k,m)}
+  const f=filter.trim().toLowerCase();
+  const list=[...seen.values()].filter(m=>!f||m.n.toLowerCase().includes(f)).slice(0,12);
+  $('#pick-w').hidden=!list.length;
+  $('#chips').innerHTML=list.map(m=>`<button type="button" class="chip" data-n="${esc(m.n)}">${esc(m.n)}</button>`).join('');
+}
+let sm=null, smOK=false, pending=0, ed={};
+function outLabels(){const o=$('#m-out').checked;$('#ing-l').textContent=o?'Items ordered':'Ingredients';$('#ing-h').textContent=o?'Kept off the shopping list. Write x2 for more than one, e.g. roti canai x2.':'Ingredients go straight onto the shopping list. Write x2 for more than one.'}
+function kcRows(){
+  const seen=new Set(), names=splitIng($('#m-ing').value).filter(n=>{const l=n.toLowerCase();if(seen.has(l))return false;seen.add(l);return true});
+  $('#kc-w').hidden=!names.length;
+  $('#kc').innerHTML=names.map((n,ix)=>{const l=n.toLowerCase(),r=qty(n),lk=look(r.b),v=ed[l]!=null?ed[l]:(lk?lk.kcal*r.q:'');const src=lk?(lk.src==='claude'?'Claude estimate, ':'')+(r.q!==1?r.q+' × ':'')+lk.portion:'Not in the built-in list';return `<div class="kr"><span>${esc(n)}<span class="kp">${esc(src)}</span></span><input type="number" min="0" inputmode="numeric" id="kc-${ix}" data-l="${esc(l)}" data-n="${esc(n)}" value="${esc(v)}" placeholder="?" aria-label="kcal for ${esc(n)}"><span>kcal</span></div>`}).join('');
+  kcSum();
+}
+function kcSum(){
+  let sum=0,unk=0;document.querySelectorAll('#kc input').forEach(x=>{if(x.value==='')unk++;else sum+=+x.value});
+  const t=$('#m-total').value;
+  $('#k-sum').textContent=t!==''?'Meal total: '+fk(+t)+' kcal (your total)':'Meal total: ~'+fk(sum)+' kcal'+(unk?' + '+unk+' unknown':'');
+  $('#k-est').hidden=!(unk&&smOK);
+}
+async function estimate(names){
+  if(!sm||!names.length)return;
+  pending++;$('#k-msg').textContent='Asking Claude for estimates…';
+  try{
+    const r=await sm.json('You estimate calories for a meal planner. For each ingredient below, give the calories (kcal) in one typical single-person serving as used in a home-cooked meal, and that portion in a few words. Reply with JSON only: an array of objects {"name": the ingredient exactly as given, "kcal": integer, "portion": string}.\nIngredients: '+JSON.stringify(names),{modelTier:'quick'});
+    const arr=Array.isArray(r)?r:(r&&Array.isArray(r.items)?r.items:[]);
+    let got=0;
+    for(const x of arr){if(!x||typeof x.name!=='string')continue;const kc=Math.round(Number(x.kcal));if(!isFinite(kc)||kc<0||kc>3000)continue;S.cal[x.name.toLowerCase().trim()]={kcal:kc,portion:String(x.portion||'1 serving').slice(0,40)};got++}
+    if(got){persist();render();if(editing)kcRows()}
+    $('#k-msg').textContent=got?'Claude filled in '+got+' estimate'+(got>1?'s':'')+'. Change any that look off.':'Claude could not estimate these. Type the numbers in.';
+  }catch(e){const c=e&&e.code;if(c==='not_granted'){sm=null;smOK=false;kcSum()}$('#k-msg').textContent=c==='rate_limited'?'Too many requests just now. Try again in a minute, or type the numbers in.':'Could not get estimates. Type the numbers in.'}
+  finally{pending--}
+}
+function open(d,t){
+  editing={d,t};
+  const meal=week()[d+'-'+t], tt=TYPES.find(x=>x[0]===t);
+  $('#ed-h').textContent=tt[1]+' ('+tt[2]+'), '+DAYS[d];
+  $('#m-out').checked=!!(meal&&meal.out);outLabels();
+  $('#pan').style.setProperty('--c',getComputedStyle(document.querySelector('.t-'+t)).getPropertyValue('--c'));
+  $('#m-name').value=meal?meal.n:'';
+  $('#m-ing').value=meal?meal.i.join('\n'):'';
+  $('#m-total').value=meal&&meal.t!=null?meal.t:'';
+  ed=Object.assign({},meal&&meal.k||{});$('#k-msg').textContent='';kcRows();
+  $('#m-del').hidden=!meal;
+  chips('');
+  $('#ov').hidden=false;
+  $('#m-name').focus();
+}
+function close(){$('#ov').hidden=true;const e=editing;editing=null;if(e){const b=document.querySelector(`.slot[data-d="${e.d}"][data-t="${e.t}"]`);b&&b.focus()}}
+
+$('#week').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b)open(+b.dataset.d,b.dataset.t)});
+$('#pan').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('#m-name').value.trim(), i=splitIng($('#m-ing').value), {d,t}=editing, k={}, tv=$('#m-total').value;
+  document.querySelectorAll('#kc input').forEach(x=>{if(x.value==='')return;const r=qty(x.dataset.n),lk=look(r.b);if(!lk||+x.value!==lk.kcal*r.q)k[x.dataset.l]=Math.max(0,Math.round(+x.value))});
+  const meal={n,i};if($('#m-out').checked)meal.out=true;if(Object.keys(k).length)meal.k=k;if(tv!=='')meal.t=Math.max(0,Math.round(+tv));
+  commit(()=>{const w=S.weeks[cur]=S.weeks[cur]||{};if(n)w[d+'-'+t]=meal;else delete w[d+'-'+t]});
+  close();
+  if(n&&meal.t==null)estimate(i.filter(x=>ingCal(meal,x)==null).map(x=>qty(x).b));
+});
+$('#m-del').addEventListener('click',()=>{const {d,t}=editing;commit(()=>{delete (S.weeks[cur]||{})[d+'-'+t]});close()});
+$('#m-cancel').addEventListener('click',close);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)close()});
+$('#m-name').addEventListener('input',e=>chips(e.target.value));
+let kcT=null;
+$('#m-ing').addEventListener('input',()=>{clearTimeout(kcT);kcT=setTimeout(kcRows,250)});
+$('#kc').addEventListener('input',e=>{const x=e.target;if(x.dataset.l==null)return;ed[x.dataset.l]=x.value;kcSum()});
+$('#m-total').addEventListener('input',kcSum);
+$('#m-out').addEventListener('change',outLabels);
+$('#k-est').addEventListener('click',()=>{const names=[...document.querySelectorAll('#kc input')].filter(x=>x.value==='').map(x=>qty(x.dataset.n).b);estimate(names)});
+$('#chips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  for(const w of Object.values(S.weeks))for(const m of Object.values(w))if(m.n===c.dataset.n){$('#m-name').value=m.n;$('#m-ing').value=m.i.join('\n');ed=Object.assign({},m.k||{});$('#m-total').value=m.t!=null?m.t:'';$('#m-out').checked=!!m.out;outLabels();kcRows();return}
+});
+$('#list').addEventListener('change',e=>{
+  const k=e.target.dataset.k;if(k==null)return;
+  const ck=S.checked[cur]=S.checked[cur]||{};
+  if(e.target.checked)ck[k]=true;else delete ck[k];
+  sample=false;persist();render();
+});
+$('#untick').addEventListener('click',()=>{if(S.checked[cur]&&Object.keys(S.checked[cur]).length)commit(()=>{delete S.checked[cur]})});
+$('#copyl').addEventListener('click',async()=>{
+  const ck=S.checked[cur]||{}, items=shopping().filter(([k])=>!ck[k]);
+  const txt='Senarai barang (shopping list), minggu '+fmt(parse(cur))+'\n'+items.map(([k,e])=>'- '+e.name+(e.n>1?' ×'+e.n:'')).join('\n');
+  const b=$('#copyl');
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}
+  setTimeout(()=>{b.textContent='Copy list'},1800);
+});
+$('#tgt').addEventListener('change',e=>{const v=e.target.value.trim(), n=v===''?null:Math.max(0,Math.round(+v))||null;if(n!==S.target)commit(()=>{S.target=n})});
+$('#prev').addEventListener('click',()=>{cur=key(addDays(parse(cur),-7));render()});
+$('#next').addEventListener('click',()=>{cur=key(addDays(parse(cur),7));render()});
+$('#thisw').addEventListener('click',()=>{cur=thisWeek;render()});
+$('#undo').addEventListener('click',()=>{if(!undo.length)return;S=JSON.parse(undo.pop());persist();render()});
+$('#clear').addEventListener('click',()=>commit(()=>{S.weeks[cur]={};delete S.checked[cur]}));
+let flashK=new Set();
+function runSuggest(mode){
+  const old=Object.assign({},week());
+  commit(()=>suggest(mode));
+  const w=week();flashK=new Set(Object.keys(w).filter(k=>!old[k]||old[k].n!==w[k].n));
+  render();setSave(flashK.size?flashK.size+' meal'+(flashK.size>1?'s':'')+' swapped · saving…':'No changes');flashK=new Set();
+}
+$('#sugg').addEventListener('click',()=>{
+  const w=week(), n=Object.keys(w).length, hasSug=Object.values(w).some(m=>m.sug);
+  if(n<28)runSuggest('fill');
+  else if(hasSug)runSuggest('refresh');
+  else setSave('Week is full. Clear a meal to get suggestions.');
+});
+$('#refr').addEventListener('click',()=>runSuggest('refresh'));
+$('#m-sug').addEventListener('click',()=>{
+  const {t}=editing, cur_n=$('#m-name').value.trim().toLowerCase(), taken=new Set(Object.values(week()).map(m=>m.n.toLowerCase()));
+  const opts=POOL[t].filter(e=>e[0].toLowerCase()!==cur_n), fresh=opts.filter(e=>!taken.has(e[0].toLowerCase()));
+  const e=rnd(fresh.length?fresh:opts);
+  $('#m-name').value=e[0];$('#m-ing').value=splitIng(e[1]).join('\n');$('#m-out').checked=!!e[2];$('#m-total').value='';ed={};outLabels();kcRows();chips(e[0]);
+});
+$('#copyw').addEventListener('click',()=>{const p=S.weeks[key(addDays(parse(cur),-7))];if(p)commit(()=>{S.weeks[cur]=JSON.parse(JSON.stringify(p))})});
+
+render();
+setSave('');
+if(resume){setSave('Saving your last change…');pubT=setTimeout(publish,600)}
+if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{sm=x||null;smOK=!!sm}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
