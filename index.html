@@ -3,8 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Meal Planner</title>
-<meta name="claude:search" content="A Malaysian weekly meal planner app with a week grid of sarapan, tengah hari, minum petang and makan malam slots. Calories fill in automatically for home cooking and mamak or hawker dishes, checked against a daily target, with a tickable shopping list (senarai barang). Suggest and refresh buttons fill the week with varied dishes. Looks like a clean commercial dashboard with KPI cards, similar to meal-planning apps.">
+<title>Santap: Weekly Meal Planner</title>
+<meta name="description" content="Plan Malaysian meals for the week: sarapan, tengah hari, minum petang and makan malam, with automatic calories, a daily target, meal suggestions and a shopping list.">
+<link rel="canonical" href="https://tarunaazrisyah.github.io/santap-meal-planner/">
+<meta name="theme-color" content="#d93a28">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Santap">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Santap">
+<meta property="og:title" content="Santap: Weekly meal planner">
+<meta property="og:description" content="Plan Malaysian meals for the week: sarapan, tengah hari, minum petang and makan malam, with automatic calories, a daily target, meal suggestions and a shopping list.">
+<meta property="og:url" content="https://tarunaazrisyah.github.io/santap-meal-planner/">
+<meta property="og:image" content="https://tarunaazrisyah.github.io/santap-meal-planner/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Santap meal planner showing a day of Malaysian meals with calories against a target">
+<meta property="og:locale" content="en_MY">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +44,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .nav{background:var(--surf);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);line-height:1.1}
-.brand svg{width:36px;height:36px;flex:none}
+.brand img{width:36px;height:36px;flex:none;display:block}
 .brand small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
 .links{display:flex;gap:4px}
 .links a{padding:8px 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
@@ -176,7 +194,7 @@ h1{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margi
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#planner" aria-label="Santap meal planner">
-      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#d93a28"/><path d="M7 18h22a11 11 0 0 1-22 0z" fill="#fff"/><path d="M11.5 17.5a6.5 5.5 0 0 1 13 0z" fill="#ffd9d2"/><path d="M22 6.5c1.8 1.6 1.8 3.4 0 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17.5 8c1.4 1.2 1.4 2.6 0 3.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg>
+      <img src="icons/favicon.svg" width="36" height="36" alt="">
       <span>Santap<small>Weekly meal planner</small></span>
     </a>
     <nav class="links" aria-label="Sections"><a href="#planner" class="on">Planner</a><a href="#insights">Insights</a><a href="#shopping">Shopping list</a></nav>

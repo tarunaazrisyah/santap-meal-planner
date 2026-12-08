@@ -20,6 +20,17 @@ Open `index.html` in a browser, or use the GitHub Pages site for this repository
 
 Plans are saved in your browser's local storage, so they stay on the device and browser you use.
 
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The whole planner (HTML, CSS and JavaScript in one file) |
+| `404.html` | Page shown for a wrong address on GitHub Pages |
+| `favicon.ico`, `icons/` | Browser tab icon, home screen icons and the SVG logo |
+| `site.webmanifest` | App name, colours and icons for "Add to Home Screen" |
+| `og-image.png` | Preview image shown when the link is shared |
+| `sitemap.xml` | Page list you can submit to Google Search Console |
+
 ## Notes
 
 Calorie figures are rough estimates for one serving, based on typical portions (about USDA averages) and commonly quoted Malaysian hawker figures. They are not medical or dietary advice.
